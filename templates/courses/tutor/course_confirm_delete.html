@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Course | EduLink{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-6">
+
+            <div class="card border-danger shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h3 class="text-danger fw-bold">
+                        Delete Course
+                    </h3>
+
+                    <p class="mt-3">
+                        Are you sure you want to delete
+                        <strong>{{ course.title }}</strong>?
+                    </p>
+
+                    <div class="alert alert-warning">
+                        This action cannot be undone.
+                        All associated lessons will also be deleted.
+                    </div>
+
+                    <form method="post">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-danger">
+                            Yes, Delete Course
+                        </button>
+
+                        <a href="{% url 'courses:tutor_course_list' %}"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

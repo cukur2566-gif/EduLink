@@ -1,3 +1,323 @@
-from django.test import TestCase
 
-# Create your tests here.
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase, Client
+from django.urls import reverse
+
+from accounts.models import Profile
+from courses.models import Category, Course, Enrollment
+
+
+User = get_user_model()
+
+
+class CourseCRUDTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.category = Category.objects.create(
+            name='Programming'
+        )
+
+        cls.tutor = User.objects.create_user(
+            username='course_tutor',
+            password='TestPass123!'
+        )
+        Profile.objects.create(
+            user=cls.tutor,
+            role=Profile.Role.TUTOR,
+            is_approved=True
+        )
+
+        cls.other_tutor = User.objects.create_user(
+            username='other_tutor'
+        )
+        Profile.objects.create(
+            user=cls.other_tutor,
+            role=Profile.Role.TUTOR,
+            is_approved=True
+        )
+
+        cls.unapproved_tutor = User.objects.create_user(
+            username='unapproved_tutor'
+        )
+        Profile.objects.create(
+            user=cls.unapproved_tutor,
+            role=Profile.Role.TUTOR,
+            is_approved=False
+        )
+
+        cls.student = User.objects.create_user(
+            username='course_student'
+        )
+        Profile.objects.create(
+            user=cls.student,
+            role=Profile.Role.STUDENT
+        )
+
+        cls.course = Course.objects.create(
+            tutor=cls.tutor,
+            category=cls.category,
+            title='Django Course',
+            description='Learn Django.',
+            level='beginner',
+            price=Decimal('50.00'),
+            is_published=True
+        )
+
+    def setUp(self):
+        self.client.force_login(self.tutor)
+
+        self.list_url = reverse(
+            'courses:tutor_course_list'
+        )
+        self.create_url = reverse(
+            'courses:tutor_course_create'
+        )
+        self.update_url = reverse(
+            'courses:tutor_course_update',
+            args=[self.course.pk]
+        )
+        self.delete_url = reverse(
+            'courses:tutor_course_delete',
+            args=[self.course.pk]
+        )
+
+        self.valid_data = {
+            'category': self.category.pk,
+            'title': 'Python Programming',
+            'description': 'Learn Python programming.',
+            'level': 'beginner',
+            'price': '25.00',
+            'is_published': 'on',
+        }
+
+    def test_tutor_course_list(self):
+        response = self.client.get(self.list_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.course.title)
+
+    def test_create_course_page(self):
+        response = self.client.get(self.create_url)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_create_course(self):
+        response = self.client.post(
+            self.create_url,
+            self.valid_data
+        )
+
+        self.assertRedirects(response, self.list_url)
+
+        course = Course.objects.get(
+            title='Python Programming'
+        )
+
+        self.assertEqual(course.tutor, self.tutor)
+        self.assertEqual(course.price, Decimal('25.00'))
+        self.assertTrue(course.is_published)
+
+    def test_update_course(self):
+        data = self.valid_data.copy()
+        data['title'] = 'Updated Django Course'
+        data['price'] = '75.00'
+
+        response = self.client.post(
+            self.update_url,
+            data
+        )
+
+        self.assertRedirects(response, self.list_url)
+
+        self.course.refresh_from_db()
+
+        self.assertEqual(
+            self.course.title,
+            'Updated Django Course'
+        )
+        self.assertEqual(
+            self.course.price,
+            Decimal('75.00')
+        )
+        self.assertEqual(self.course.tutor, self.tutor)
+
+    def test_invalid_title(self):
+        data = self.valid_data.copy()
+        data['title'] = 'AB'
+
+        response = self.client.post(
+            self.create_url,
+            data
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            'title',
+            response.context['form'].errors
+        )
+        self.assertEqual(Course.objects.count(), 1)
+
+    def test_negative_price(self):
+        data = self.valid_data.copy()
+        data['price'] = '-50'
+
+        response = self.client.post(
+            self.create_url,
+            data
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            'price',
+            response.context['form'].errors
+        )
+        self.assertEqual(Course.objects.count(), 1)
+
+    def test_delete_confirmation_does_not_delete(self):
+        response = self.client.get(self.delete_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            Course.objects.filter(
+                pk=self.course.pk
+            ).exists()
+        )
+
+    def test_delete_course(self):
+        response = self.client.post(self.delete_url)
+
+        self.assertRedirects(response, self.list_url)
+        self.assertFalse(
+            Course.objects.filter(
+                pk=self.course.pk
+            ).exists()
+        )
+
+    def test_cannot_delete_course_with_enrollments(self):
+        Enrollment.objects.create(
+            student=self.student,
+            course=self.course
+        )
+
+        response = self.client.post(self.delete_url)
+
+        self.assertRedirects(response, self.list_url)
+        self.assertTrue(
+            Course.objects.filter(
+                pk=self.course.pk
+            ).exists()
+        )
+        self.assertEqual(
+            Enrollment.objects.filter(
+                course=self.course
+            ).count(),
+            1
+        )
+
+    def test_guest_cannot_manage_courses(self):
+        self.client.logout()
+
+        for url in [
+            self.list_url,
+            self.create_url,
+            self.update_url,
+            self.delete_url,
+        ]:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 302)
+
+    def test_student_cannot_manage_courses(self):
+        self.client.force_login(self.student)
+
+        for url in [
+            self.list_url,
+            self.create_url,
+            self.update_url,
+            self.delete_url,
+        ]:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 403)
+
+    def test_unapproved_tutor_cannot_manage_courses(self):
+        self.client.force_login(self.unapproved_tutor)
+
+        for url in [
+            self.list_url,
+            self.create_url,
+            self.update_url,
+            self.delete_url,
+        ]:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 403)
+
+    def test_other_tutor_cannot_see_owned_course(self):
+        self.client.force_login(self.other_tutor)
+
+        response = self.client.get(self.list_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, self.course.title)
+
+    def test_other_tutor_cannot_update_course(self):
+        self.client.force_login(self.other_tutor)
+
+        response = self.client.get(self.update_url)
+        self.assertEqual(response.status_code, 404)
+
+        response = self.client.post(
+            self.update_url,
+            self.valid_data
+        )
+        self.assertEqual(response.status_code, 404)
+
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.title, 'Django Course')
+
+    def test_other_tutor_cannot_delete_course(self):
+        self.client.force_login(self.other_tutor)
+
+        response = self.client.get(self.delete_url)
+        self.assertEqual(response.status_code, 404)
+
+        response = self.client.post(self.delete_url)
+        self.assertEqual(response.status_code, 404)
+
+        self.assertTrue(
+            Course.objects.filter(
+                pk=self.course.pk
+            ).exists()
+        )
+
+    def test_course_owner_cannot_be_overridden(self):
+        data = self.valid_data.copy()
+        data['tutor'] = self.other_tutor.pk
+
+        response = self.client.post(
+            self.create_url,
+            data
+        )
+
+        self.assertRedirects(response, self.list_url)
+
+        course = Course.objects.get(
+            title='Python Programming'
+        )
+        self.assertEqual(course.tutor, self.tutor)
+
+    def test_create_course_requires_csrf(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.tutor)
+
+        response = csrf_client.post(
+            self.create_url,
+            self.valid_data
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Course.objects.count(), 1)

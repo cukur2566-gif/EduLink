@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}My Courses | EduLink{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+
+        <div>
+            <h2 class="fw-bold">My Courses</h2>
+            <p class="text-muted mb-0">
+                Create and manage your educational courses.
+            </p>
+        </div>
+
+        <a href="{% url 'courses:tutor_course_create' %}"
+           class="btn btn-primary">
+            + Create Course
+        </a>
+
+    </div>
+
+    <div class="row g-4">
+
+        {% for course in courses %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                {% if course.image %}
+
+                <img src="{{ course.image.url }}"
+                     class="card-img-top"
+                     alt="{{ course.title }}"
+                     style="height: 200px; object-fit: cover;">
+
+                {% else %}
+
+                <div class="bg-light d-flex align-items-center justify-content-center"
+                     style="height: 200px;">
+                    <span class="text-muted">No Course Image</span>
+                </div>
+
+                {% endif %}
+
+                <div class="card-body">
+
+                    {% if course.is_published %}
+                        <span class="badge bg-success">Published</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Draft</span>
+                    {% endif %}
+
+                    <h5 class="card-title mt-3">
+                        {{ course.title }}
+                    </h5>
+
+                    <p class="text-muted">
+                        {{ course.category.name }}
+                        |
+                        {{ course.get_level_display }}
+                    </p>
+
+                    <p>
+                        {{ course.description|truncatewords:20 }}
+                    </p>
+
+                    <div class="d-flex justify-content-between">
+
+                        <span class="fw-bold text-primary">
+                            ${{ course.price|floatformat:2 }}
+                        </span>
+
+                        <span class="text-muted">
+                            {{ course.lesson_count }} Lessons
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="card-footer bg-white border-0 pb-3">
+
+                    <a href="{% url 'courses:tutor_course_update' course.pk %}"
+                       class="btn btn-outline-primary btn-sm">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'courses:tutor_course_delete' course.pk %}"
+                       class="btn btn-outline-danger btn-sm">
+                        Delete
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="text-center bg-light rounded p-5">
+
+                <h4>No Courses Yet</h4>
+
+                <p class="text-muted">
+                    Create your first course to get started.
+                </p>
+
+                <a href="{% url 'courses:tutor_course_create' %}"
+                   class="btn btn-primary">
+                    Create Your First Course
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{% url 'accounts:dashboard' %}"
+       class="btn btn-outline-secondary mt-4">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}
