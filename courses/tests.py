@@ -725,3 +725,225 @@ class LessonCRUDTests(TestCase):
         self.assertTrue(
             Lesson.objects.filter(pk=self.lesson.pk).exists()
         )
+
+
+class PublicCourseCatalogTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.contrib.auth import get_user_model
+        from accounts.models import Profile
+        from courses.models import Category, Course, Lesson
+
+        User = get_user_model()
+
+        cls.category = Category.objects.create(
+            name='Catalog Testing'
+        )
+
+        cls.tutor = User.objects.create_user(
+            username='catalog_approved_tutor'
+        )
+
+        Profile.objects.create(
+            user=cls.tutor,
+            role=Profile.Role.TUTOR,
+            is_approved=True
+        )
+
+        cls.pending_tutor = User.objects.create_user(
+            username='catalog_pending_tutor'
+        )
+
+        Profile.objects.create(
+            user=cls.pending_tutor,
+            role=Profile.Role.TUTOR,
+            is_approved=False
+        )
+
+        cls.student = User.objects.create_user(
+            username='catalog_student'
+        )
+
+        Profile.objects.create(
+            user=cls.student,
+            role=Profile.Role.STUDENT
+        )
+
+        cls.published_course = Course.objects.create(
+            tutor=cls.tutor,
+            category=cls.category,
+            title='Public Django Course',
+            description='Learn Django development.',
+            level='beginner',
+            price=50,
+            is_published=True
+        )
+
+        cls.draft_course = Course.objects.create(
+            tutor=cls.tutor,
+            category=cls.category,
+            title='Hidden Draft Course',
+            description='Unpublished course.',
+            level='beginner',
+            price=20,
+            is_published=False
+        )
+
+        cls.pending_course = Course.objects.create(
+            tutor=cls.pending_tutor,
+            category=cls.category,
+            title='Unapproved Tutor Course',
+            description='Course from an unapproved tutor.',
+            level='beginner',
+            price=30,
+            is_published=True
+        )
+
+        Lesson.objects.create(
+            course=cls.published_course,
+            title='Introduction to Django',
+            content='Django introduction.',
+            order=1
+        )
+
+        Lesson.objects.create(
+            course=cls.published_course,
+            title='Django Models',
+            content='Learning Django models.',
+            order=2
+        )
+
+    def setUp(self):
+        from django.urls import reverse
+
+        self.url = reverse('courses:course_list')
+
+    def test_guest_can_access_catalog(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            'courses/course_list.html'
+        )
+
+    def test_student_can_access_catalog(self):
+        self.client.force_login(self.student)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_published_course_is_visible(self):
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            self.published_course.title
+        )
+
+    def test_draft_course_is_hidden(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(
+            response,
+            self.draft_course.title
+        )
+
+    def test_unapproved_tutor_course_is_hidden(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(
+            response,
+            self.pending_course.title
+        )
+
+    def test_only_eligible_courses_are_returned(self):
+        response = self.client.get(self.url)
+        courses = response.context['courses']
+
+        self.assertEqual(len(courses), 1)
+        self.assertEqual(
+            courses[0].pk,
+            self.published_course.pk
+        )
+
+    def test_course_lesson_count(self):
+        response = self.client.get(self.url)
+        course = response.context['courses'][0]
+
+        self.assertEqual(course.lesson_count, 2)
+
+    def test_course_becomes_visible_after_publication(self):
+        self.draft_course.is_published = True
+        self.draft_course.save(
+            update_fields=['is_published']
+        )
+
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            self.draft_course.title
+        )
+
+    def test_course_hidden_after_unpublishing(self):
+        self.published_course.is_published = False
+        self.published_course.save(
+            update_fields=['is_published']
+        )
+
+        response = self.client.get(self.url)
+        self.assertNotContains(
+            response,
+            self.published_course.title
+        )
+
+    def test_course_visible_after_tutor_approval(self):
+        profile = self.pending_tutor.profile
+        profile.is_approved = True
+        profile.save(update_fields=['is_approved'])
+
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            self.pending_course.title
+        )
+
+    def test_course_hidden_after_approval_revoked(self):
+        profile = self.tutor.profile
+        profile.is_approved = False
+        profile.save(update_fields=['is_approved'])
+
+        response = self.client.get(self.url)
+        self.assertNotContains(
+            response,
+            self.published_course.title
+        )
+
+    def test_empty_catalog_message(self):
+        self.published_course.is_published = False
+        self.published_course.save(
+            update_fields=['is_published']
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            'No Courses Available'
+        )
+        self.assertEqual(
+            len(response.context['courses']),
+            0
+        )
+
+    def test_home_redirects_to_catalog(self):
+        response = self.client.get('/')
+        self.assertRedirects(response, self.url)
+
+    def test_catalog_rejects_post_requests(self):
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 405)
+
+    def test_navbar_catalog_link(self):
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            f'href="{self.url}"'
+        )

@@ -41,6 +41,12 @@
 
             <ul class="navbar-nav ms-auto align-items-lg-center">
 
+             <li class="nav-item">
+                 <a class="nav-link" href="{% url 'courses:course_list' %}">
+                    Explore Courses
+                </a>
+            </li>
+
                 {% if user.is_authenticated %}
 
                     <li class="nav-item">

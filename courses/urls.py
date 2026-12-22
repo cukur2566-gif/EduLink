@@ -8,6 +8,9 @@ app_name = 'courses'
 
 urlpatterns = [
     # Tutor Course CRUD
+    
+   path('', views.course_list, name='course_list'),
+
     path(
         'tutor/',
         views.tutor_course_list,

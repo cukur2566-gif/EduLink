@@ -6,14 +6,11 @@ from django.views.generic import RedirectView
 
 
 urlpatterns = [
-    path(
-        '',
-        RedirectView.as_view(
-            pattern_name='accounts:login',
-            permanent=False
-        ),
-        name='home'
-    ),
+   path('', RedirectView.as_view(
+    pattern_name='courses:course_list',
+    permanent=False
+), name='home'),
+
 
     path('admin/', admin.site.urls),
 

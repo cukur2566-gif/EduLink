@@ -332,3 +332,28 @@ def tutor_lesson_delete(request, course_id, pk):
             'lesson': lesson,
         }
     )
+# Public Course Catalog
+@require_http_methods(["GET"])
+def course_list(request):
+    courses = (
+        Course.objects.filter(
+            is_published=True,
+            tutor__profile__role='tutor',
+            tutor__profile__is_approved=True
+        )
+        .select_related(
+            'category',
+            'tutor',
+            'tutor__profile'
+        )
+        .annotate(
+            lesson_count=Count('lessons')
+        )
+        .order_by('-created_at', '-id')
+    )
+
+    return render(
+        request,
+        'courses/course_list.html',
+        {'courses': courses}
+    )
