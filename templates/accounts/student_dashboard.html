@@ -1,0 +1,44 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard | EduLink{% endblock %}
+
+{% block content %}
+
+<h2 class="fw-bold">
+    Welcome, {{ user.first_name|default:user.username }}
+</h2>
+
+<p class="text-muted mb-4">
+    Student Dashboard
+</p>
+
+<div class="row g-4">
+
+    <div class="col-md-4">
+        <div class="card dashboard-card">
+            <h4>My Courses</h4>
+            <p>Manage your enrolled courses.</p>
+            <span class="text-muted">Coming soon</span>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card">
+            <h4>My Bookings</h4>
+            <p>Manage your private sessions.</p>
+            <span class="text-muted">Coming soon</span>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card">
+            <h4>My Favorites</h4>
+            <p>View your favorite courses.</p>
+            <span class="text-muted">Coming soon</span>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

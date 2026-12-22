@@ -1,0 +1,67 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Profile | EduLink{% endblock %}
+
+{% block content %}
+
+<div class="card p-4 mx-auto" style="max-width: 750px;">
+
+    <div class="text-center mb-4">
+
+        {% if profile.image %}
+            <img src="{{ profile.image.url }}"
+                 class="profile-image mb-3"
+                 alt="Profile image">
+        {% endif %}
+
+        <h3>{{ user.get_full_name|default:user.username }}</h3>
+
+        <span class="badge bg-primary">
+            {{ profile.get_role_display }}
+        </span>
+
+    </div>
+
+    <p><strong>Username:</strong> {{ user.username }}</p>
+
+    <p><strong>Email:</strong> {{ user.email }}</p>
+
+    <p><strong>Phone:</strong> {{ profile.phone|default:"Not provided" }}</p>
+
+    <p><strong>Bio:</strong> {{ profile.bio|default:"Not provided" }}</p>
+
+    {% if profile.is_tutor %}
+
+        <p>
+            <strong>Specialization:</strong>
+            {{ profile.specialization|default:"Not provided" }}
+        </p>
+
+        <p>
+            <strong>Hourly Rate:</strong>
+            {{ profile.hourly_rate|floatformat:2 }}
+        </p>
+
+        <p>
+            <strong>Approval Status:</strong>
+
+            {% if profile.is_approved %}
+                <span class="badge bg-success">Approved</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">
+                    Pending
+                </span>
+            {% endif %}
+        </p>
+
+    {% endif %}
+
+    <a href="{% url 'accounts:profile_edit' %}"
+       class="btn btn-primary">
+        Edit Profile
+    </a>
+
+</div>
+
+{% endblock %}
