@@ -321,3 +321,407 @@ class CourseCRUDTests(TestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Course.objects.count(), 1)
+
+
+from django.contrib.auth import get_user_model
+from django.test import Client, TestCase
+from django.urls import reverse
+
+from accounts.models import Profile
+from courses.models import Category, Course, Lesson
+
+
+class LessonCRUDTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        User = get_user_model()
+
+        cls.tutor = User.objects.create_user(
+            username='lesson_tutor'
+        )
+        Profile.objects.create(
+            user=cls.tutor,
+            role=Profile.Role.TUTOR,
+            is_approved=True
+        )
+
+        cls.other_tutor = User.objects.create_user(
+            username='other_lesson_tutor'
+        )
+        Profile.objects.create(
+            user=cls.other_tutor,
+            role=Profile.Role.TUTOR,
+            is_approved=True
+        )
+
+        cls.unapproved_tutor = User.objects.create_user(
+            username='unapproved_lesson_tutor'
+        )
+        Profile.objects.create(
+            user=cls.unapproved_tutor,
+            role=Profile.Role.TUTOR,
+            is_approved=False
+        )
+
+        cls.student = User.objects.create_user(
+            username='lesson_student'
+        )
+        Profile.objects.create(
+            user=cls.student,
+            role=Profile.Role.STUDENT
+        )
+
+        cls.category = Category.objects.create(
+            name='Lesson Testing'
+        )
+
+        cls.course = Course.objects.create(
+            tutor=cls.tutor,
+            category=cls.category,
+            title='Django Course',
+            description='Learn Django.',
+            level='beginner',
+            price=50,
+            is_published=True
+        )
+
+        cls.other_course = Course.objects.create(
+            tutor=cls.other_tutor,
+            category=cls.category,
+            title='Other Course',
+            description='Another course.',
+            level='beginner',
+            price=25
+        )
+
+        cls.lesson = Lesson.objects.create(
+            course=cls.course,
+            title='Introduction to Django',
+            content='Introduction content.',
+            order=1
+        )
+
+    def setUp(self):
+        self.client.force_login(self.tutor)
+
+        self.list_url = reverse(
+            'courses:tutor_lesson_list',
+            args=[self.course.pk]
+        )
+
+        self.create_url = reverse(
+            'courses:tutor_lesson_create',
+            args=[self.course.pk]
+        )
+
+        self.update_url = reverse(
+            'courses:tutor_lesson_update',
+            args=[self.course.pk, self.lesson.pk]
+        )
+
+        self.delete_url = reverse(
+            'courses:tutor_lesson_delete',
+            args=[self.course.pk, self.lesson.pk]
+        )
+
+        self.valid_data = {
+            'title': 'Django Models',
+            'content': 'Learn Django models.',
+            'video_url': '',
+            'order': 2
+        }
+
+    def test_lesson_list(self):
+        response = self.client.get(self.list_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.lesson.title)
+
+    def test_create_lesson_page(self):
+        response = self.client.get(self.create_url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_create_lesson(self):
+        response = self.client.post(
+            self.create_url, self.valid_data
+        )
+        self.assertRedirects(response, self.list_url)
+
+        self.assertTrue(
+            Lesson.objects.filter(
+                course=self.course,
+                title='Django Models',
+                order=2
+            ).exists()
+        )
+
+    def test_update_lesson(self):
+        data = {
+            **self.valid_data,
+            'title': 'Updated Django Lesson',
+            'order': 1
+        }
+
+        response = self.client.post(
+            self.update_url, data
+        )
+
+        self.assertRedirects(response, self.list_url)
+        self.lesson.refresh_from_db()
+
+        self.assertEqual(
+            self.lesson.title,
+            'Updated Django Lesson'
+        )
+        self.assertEqual(
+            self.lesson.course_id,
+            self.course.pk
+        )
+
+    def test_duplicate_order_rejected(self):
+        data = {**self.valid_data, 'order': 1}
+
+        response = self.client.post(
+            self.create_url, data
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            'order', response.context['form'].errors
+        )
+        self.assertEqual(self.course.lessons.count(), 1)
+
+    def test_short_title_rejected(self):
+        data = {**self.valid_data, 'title': 'AB'}
+
+        response = self.client.post(
+            self.create_url, data
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            'title', response.context['form'].errors
+        )
+        self.assertEqual(self.course.lessons.count(), 1)
+
+    def test_zero_order_rejected(self):
+        data = {**self.valid_data, 'order': 0}
+
+        response = self.client.post(
+            self.create_url, data
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            'order', response.context['form'].errors
+        )
+        self.assertEqual(self.course.lessons.count(), 1)
+
+    def test_invalid_video_url_rejected(self):
+        data = {
+            **self.valid_data,
+            'video_url': 'invalid-url'
+        }
+
+        response = self.client.post(
+            self.create_url, data
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            'video_url', response.context['form'].errors
+        )
+        self.assertEqual(self.course.lessons.count(), 1)
+
+    def test_delete_get_does_not_delete(self):
+        response = self.client.get(self.delete_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            Lesson.objects.filter(pk=self.lesson.pk).exists()
+        )
+
+    def test_delete_lesson(self):
+        response = self.client.post(self.delete_url)
+
+        self.assertRedirects(response, self.list_url)
+        self.assertFalse(
+            Lesson.objects.filter(pk=self.lesson.pk).exists()
+        )
+        self.assertTrue(
+            Course.objects.filter(pk=self.course.pk).exists()
+        )
+
+    def test_guest_access_denied(self):
+        self.client.logout()
+
+        for url in [
+            self.list_url,
+            self.create_url,
+            self.update_url,
+            self.delete_url
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(
+                    self.client.get(url).status_code, 302
+                )
+
+    def test_student_access_denied(self):
+        self.client.force_login(self.student)
+
+        for url in [
+            self.list_url,
+            self.create_url,
+            self.update_url,
+            self.delete_url
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(
+                    self.client.get(url).status_code, 403
+                )
+
+    def test_unapproved_tutor_access_denied(self):
+        self.client.force_login(self.unapproved_tutor)
+
+        for url in [
+            self.list_url,
+            self.create_url,
+            self.update_url,
+            self.delete_url
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(
+                    self.client.get(url).status_code, 403
+                )
+
+    def test_other_tutor_access_denied(self):
+        self.client.force_login(self.other_tutor)
+
+        for url in [
+            self.list_url,
+            self.create_url,
+            self.update_url,
+            self.delete_url
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(
+                    self.client.get(url).status_code, 404
+                )
+
+    def test_other_tutor_post_denied(self):
+        self.client.force_login(self.other_tutor)
+
+        for url in [
+            self.create_url,
+            self.update_url,
+            self.delete_url
+        ]:
+            with self.subTest(url=url):
+                response = self.client.post(
+                    url, self.valid_data
+                )
+                self.assertEqual(response.status_code, 404)
+
+        self.lesson.refresh_from_db()
+        self.assertEqual(
+            self.lesson.title, 'Introduction to Django'
+        )
+        self.assertEqual(self.course.lessons.count(), 1)
+
+    def test_mismatched_course_and_lesson(self):
+        self.client.force_login(self.other_tutor)
+
+        for name in [
+            'courses:tutor_lesson_update',
+            'courses:tutor_lesson_delete'
+        ]:
+            url = reverse(
+                name,
+                args=[self.other_course.pk, self.lesson.pk]
+            )
+
+            with self.subTest(url=url):
+                self.assertEqual(
+                    self.client.get(url).status_code, 404
+                )
+                self.assertEqual(
+                    self.client.post(
+                        url, self.valid_data
+                    ).status_code, 404
+                )
+
+        self.lesson.refresh_from_db()
+        self.assertEqual(
+            self.lesson.course_id, self.course.pk
+        )
+        self.assertEqual(
+            self.lesson.title, 'Introduction to Django'
+        )
+
+    def test_forged_course_id_ignored(self):
+        data = {
+            **self.valid_data,
+            'course': self.other_course.pk,
+            'course_id': self.other_course.pk
+        }
+
+        response = self.client.post(
+            self.create_url, data
+        )
+
+        self.assertRedirects(response, self.list_url)
+
+        lesson = Lesson.objects.get(
+            title='Django Models'
+        )
+
+        self.assertEqual(
+            lesson.course_id, self.course.pk
+        )
+        self.assertEqual(
+            self.other_course.lessons.count(), 0
+        )
+
+    def test_lesson_ordering(self):
+        Lesson.objects.create(
+            course=self.course,
+            title='Third Lesson',
+            content='Third content.',
+            order=3
+        )
+
+        Lesson.objects.create(
+            course=self.course,
+            title='Second Lesson',
+            content='Second content.',
+            order=2
+        )
+
+        response = self.client.get(self.list_url)
+
+        orders = [
+            lesson.order
+            for lesson in response.context['lessons']
+        ]
+
+        self.assertEqual(orders, [1, 2, 3])
+
+    def test_csrf_protection(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.tutor)
+
+        for url in [
+            self.create_url,
+            self.update_url,
+            self.delete_url
+        ]:
+            with self.subTest(url=url):
+                response = csrf_client.post(
+                    url, self.valid_data
+                )
+                self.assertEqual(response.status_code, 403)
+
+        self.assertEqual(self.course.lessons.count(), 1)
+        self.assertTrue(
+            Lesson.objects.filter(pk=self.lesson.pk).exists()
+        )

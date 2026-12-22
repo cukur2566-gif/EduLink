@@ -84,6 +84,11 @@
 
                 <div class="card-footer bg-white border-0 pb-3">
 
+                   <a href="{% url 'courses:tutor_lesson_list' course.pk %}"
+                      class="btn btn-sm btn-outline-success">
+                        Manage Lessons
+                   </a> 
+ 
                     <a href="{% url 'courses:tutor_course_update' course.pk %}"
                        class="btn btn-outline-primary btn-sm">
                         Edit

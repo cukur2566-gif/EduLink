@@ -1,3 +1,4 @@
+from django.db import IntegrityError, transaction
 from django.contrib import messages
 from django.db.models import Count
 from django.shortcuts import (
@@ -9,9 +10,8 @@ from django.views.decorators.http import require_http_methods
 
 from accounts.decorators import approved_tutor_required
 
-from .models import Course
-from .forms import CourseForm
-
+from .models import Course, Lesson
+from .forms import CourseForm, LessonForm
 
 @approved_tutor_required
 @require_http_methods(["GET"])
@@ -154,4 +154,181 @@ def tutor_course_delete(request, pk):
         request,
         'courses/tutor/course_confirm_delete.html',
         {'course': course}
+    )
+
+
+
+# ==========================================
+# Tutor Lesson CRUD
+# ==========================================
+
+
+@approved_tutor_required
+@require_http_methods(["GET"])
+def tutor_lesson_list(request, course_id):
+    course = get_object_or_404(
+        Course,
+        pk=course_id,
+        tutor=request.user
+    )
+
+    lessons = course.lessons.all().order_by('order', 'id')
+
+    return render(
+        request,
+        'courses/tutor/lesson_list.html',
+        {
+            'course': course,
+            'lessons': lessons,
+        }
+    )
+
+
+@approved_tutor_required
+@require_http_methods(["GET", "POST"])
+def tutor_lesson_create(request, course_id):
+    course = get_object_or_404(
+        Course,
+        pk=course_id,
+        tutor=request.user
+    )
+
+    if request.method == 'POST':
+        form = LessonForm(request.POST, course=course)
+
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    lesson = form.save(commit=False)
+                    lesson.course = course
+                    lesson.save()
+
+            except IntegrityError:
+                form.add_error(
+                    'order',
+                    'Unable to save lesson. Check the lesson order.'
+                )
+
+            else:
+                messages.success(
+                    request,
+                    'Lesson created successfully.'
+                )
+
+                return redirect(
+                    'courses:tutor_lesson_list',
+                    course_id=course.pk
+                )
+
+    else:
+        form = LessonForm(course=course)
+
+    return render(
+        request,
+        'courses/tutor/lesson_form.html',
+        {
+            'course': course,
+            'form': form,
+            'page_title': 'Create Lesson',
+        }
+    )
+
+
+@approved_tutor_required
+@require_http_methods(["GET", "POST"])
+def tutor_lesson_update(request, course_id, pk):
+    course = get_object_or_404(
+        Course,
+        pk=course_id,
+        tutor=request.user
+    )
+
+    lesson = get_object_or_404(
+        Lesson,
+        pk=pk,
+        course=course
+    )
+
+    if request.method == 'POST':
+        form = LessonForm(
+            request.POST,
+            instance=lesson,
+            course=course
+        )
+
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    form.save()
+
+            except IntegrityError:
+                form.add_error(
+                    'order',
+                    'Unable to save lesson. Check the lesson order.'
+                )
+
+            else:
+                messages.success(
+                    request,
+                    'Lesson updated successfully.'
+                )
+
+                return redirect(
+                    'courses:tutor_lesson_list',
+                    course_id=course.pk
+                )
+
+    else:
+        form = LessonForm(
+            instance=lesson,
+            course=course
+        )
+
+    return render(
+        request,
+        'courses/tutor/lesson_form.html',
+        {
+            'course': course,
+            'lesson': lesson,
+            'form': form,
+            'page_title': 'Edit Lesson',
+        }
+    )
+
+
+@approved_tutor_required
+@require_http_methods(["GET", "POST"])
+def tutor_lesson_delete(request, course_id, pk):
+    course = get_object_or_404(
+        Course,
+        pk=course_id,
+        tutor=request.user
+    )
+
+    lesson = get_object_or_404(
+        Lesson,
+        pk=pk,
+        course=course
+    )
+
+    if request.method == 'POST':
+        lesson.delete()
+
+        messages.success(
+            request,
+            'Lesson deleted successfully.'
+        )
+
+        return redirect(
+            'courses:tutor_lesson_list',
+            course_id=course.pk
+        )
+
+    return render(
+        request,
+        'courses/tutor/lesson_confirm_delete.html',
+        {
+            'course': course,
+            'lesson': lesson,
+        }
     )
