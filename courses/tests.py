@@ -947,3 +947,258 @@ class PublicCourseCatalogTests(TestCase):
             response,
             f'href="{self.url}"'
         )
+
+
+class CourseDetailTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.contrib.auth import get_user_model
+        from accounts.models import Profile
+        from courses.models import Category, Course, Lesson
+
+        User = get_user_model()
+
+        cls.category = Category.objects.create(
+            name='Details Testing'
+        )
+
+        cls.tutor = User.objects.create_user(
+            username='detail_tutor',
+            first_name='Test',
+            last_name='Tutor'
+        )
+
+        Profile.objects.create(
+            user=cls.tutor,
+            role=Profile.Role.TUTOR,
+            is_approved=True,
+            specialization='Web Development',
+            bio='Experienced Django tutor.'
+        )
+
+        cls.student = User.objects.create_user(
+            username='detail_student'
+        )
+
+        Profile.objects.create(
+            user=cls.student,
+            role=Profile.Role.STUDENT
+        )
+
+        cls.course = Course.objects.create(
+            tutor=cls.tutor,
+            category=cls.category,
+            title='Django Details Course',
+            description='Complete Django development course.',
+            level='intermediate',
+            price=75,
+            is_published=True
+        )
+
+        cls.lesson2 = Lesson.objects.create(
+            course=cls.course,
+            title='Django Models',
+            content='Private lesson content number two.',
+            video_url='https://example.com/private-video-2',
+            order=2
+        )
+
+        cls.lesson1 = Lesson.objects.create(
+            course=cls.course,
+            title='Introduction to Django',
+            content='Private lesson content number one.',
+            video_url='https://example.com/private-video-1',
+            order=1
+        )
+
+    def setUp(self):
+        from django.urls import reverse
+
+        self.url = reverse(
+            'courses:course_detail',
+            args=[self.course.pk]
+        )
+
+    def test_guest_can_access_course_details(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            'courses/course_detail.html'
+        )
+
+    def test_student_can_access_course_details(self):
+        self.client.force_login(self.student)
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_tutor_can_access_course_details(self):
+        self.client.force_login(self.tutor)
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_course_information_visible(self):
+        response = self.client.get(self.url)
+
+        self.assertContains(response, self.course.title)
+        self.assertContains(response, self.course.description)
+        self.assertContains(response, '75.00')
+        self.assertContains(response, 'Intermediate')
+        self.assertContains(response, self.category.name)
+
+    def test_tutor_information_visible(self):
+        response = self.client.get(self.url)
+
+        self.assertContains(response, 'Test Tutor')
+        self.assertContains(response, 'Web Development')
+        self.assertContains(response, 'Experienced Django tutor.')
+        self.assertContains(response, 'Approved Tutor')
+
+    def test_lesson_titles_visible(self):
+        response = self.client.get(self.url)
+
+        self.assertContains(response, self.lesson1.title)
+        self.assertContains(response, self.lesson2.title)
+
+    def test_lesson_ordering(self):
+        response = self.client.get(self.url)
+        lessons = list(response.context['lessons'])
+
+        self.assertEqual(
+            [lesson['order'] for lesson in lessons],
+            [1, 2]
+        )
+
+    def test_lesson_count(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.context['course'].lesson_count,
+            2
+        )
+
+    def test_lesson_contents_hidden(self):
+        response = self.client.get(self.url)
+
+        self.assertNotContains(
+            response,
+            self.lesson1.content
+        )
+        self.assertNotContains(
+            response,
+            self.lesson2.content
+        )
+
+    def test_video_urls_hidden(self):
+        response = self.client.get(self.url)
+
+        self.assertNotContains(
+            response,
+            self.lesson1.video_url
+        )
+        self.assertNotContains(
+            response,
+            self.lesson2.video_url
+        )
+
+    def test_public_lesson_fields_only(self):
+        response = self.client.get(self.url)
+        lessons = list(response.context['lessons'])
+
+        for lesson in lessons:
+            self.assertEqual(
+                set(lesson.keys()),
+                {'id', 'title', 'order'}
+            )
+
+    def test_student_cannot_see_private_lesson_data(self):
+        self.client.force_login(self.student)
+        response = self.client.get(self.url)
+
+        self.assertNotContains(response, self.lesson1.content)
+        self.assertNotContains(response, self.lesson2.content)
+        self.assertNotContains(response, self.lesson1.video_url)
+        self.assertNotContains(response, self.lesson2.video_url)
+
+    def test_missing_course_returns_404(self):
+        from django.urls import reverse
+
+        url = reverse(
+            'courses:course_detail',
+            args=[self.course.pk + 99999]
+        )
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_unpublished_course_returns_404(self):
+        self.course.is_published = False
+        self.course.save(update_fields=['is_published'])
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_unapproved_tutor_course_returns_404(self):
+        profile = self.tutor.profile
+        profile.is_approved = False
+        profile.save(update_fields=['is_approved'])
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_guest_login_and_register_links(self):
+        from django.urls import reverse
+
+        response = self.client.get(self.url)
+
+        self.assertContains(
+            response,
+            f'href="{reverse("accounts:login")}"'
+        )
+
+        self.assertContains(
+            response,
+            f'href="{reverse("accounts:register")}"'
+        )
+
+    def test_student_enrollment_placeholder_visible(self):
+        self.client.force_login(self.student)
+        response = self.client.get(self.url)
+
+        self.assertContains(
+            response,
+            'Enrollment Coming Soon'
+        )
+
+    def test_tutor_enrollment_placeholder_hidden(self):
+        self.client.force_login(self.tutor)
+        response = self.client.get(self.url)
+
+        self.assertNotContains(
+            response,
+            'Enrollment Coming Soon'
+        )
+
+    def test_catalog_contains_details_link(self):
+        from django.urls import reverse
+
+        response = self.client.get(
+            reverse('courses:course_list')
+        )
+
+        self.assertContains(
+            response,
+            f'href="{self.url}"'
+        )
+
+    def test_course_details_rejects_post(self):
+        response = self.client.post(self.url)
+
+        self.assertEqual(response.status_code, 405)

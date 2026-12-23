@@ -82,9 +82,10 @@
                             {% endif %}
                         </span>
 
-                        <span class="badge bg-success">
-                            Published
-                        </span>
+                        <a href="{% url 'courses:course_detail' course.pk %}"
+                             class="btn btn-primary btn-sm">
+                                 View Details
+                        </a>
 
                     </div>
                 </div>

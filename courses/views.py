@@ -357,3 +357,40 @@ def course_list(request):
         'courses/course_list.html',
         {'courses': courses}
     )
+
+
+# Public Course Details
+@require_http_methods(["GET"])
+def course_detail(request, pk):
+    courses = (
+        Course.objects.filter(
+            is_published=True,
+            tutor__profile__role='tutor',
+            tutor__profile__is_approved=True
+        )
+        .select_related(
+            'category',
+            'tutor',
+            'tutor__profile'
+        )
+        .annotate(
+            lesson_count=Count('lessons')
+        )
+    )
+
+    course = get_object_or_404(courses, pk=pk)
+
+    lessons = (
+        course.lessons
+        .order_by('order', 'id')
+        .values('id', 'title', 'order')
+    )
+
+    return render(
+        request,
+        'courses/course_detail.html',
+        {
+            'course': course,
+            'lessons': lessons
+        }
+    )
