@@ -1,6 +1,7 @@
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.contrib import messages
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import (
     render,
     redirect,
@@ -10,7 +11,8 @@ from django.views.decorators.http import require_http_methods
 
 from accounts.decorators import approved_tutor_required
 
-from .models import Course, Lesson
+from .models import Category, Course, Lesson
+
 from .forms import CourseForm, LessonForm
 
 @approved_tutor_required
@@ -332,6 +334,9 @@ def tutor_lesson_delete(request, course_id, pk):
             'lesson': lesson,
         }
     )
+
+
+
 # Public Course Catalog
 @require_http_methods(["GET"])
 def course_list(request):
@@ -352,10 +357,75 @@ def course_list(request):
         .order_by('-created_at', '-id')
     )
 
+    # Search
+    search_query = request.GET.get('q', '').strip()
+
+    if search_query:
+        courses = courses.filter(
+            Q(title__icontains=search_query) |
+            Q(description__icontains=search_query) |
+            Q(tutor__first_name__icontains=search_query) |
+            Q(tutor__last_name__icontains=search_query) |
+            Q(tutor__username__icontains=search_query)
+        )
+
+    # Category Filtering
+    categories = Category.objects.all().order_by('name')
+
+    selected_category = request.GET.get(
+        'category', ''
+    ).strip()
+
+    if selected_category:
+        if selected_category in {
+            str(category.pk) for category in categories
+        }:
+            courses = courses.filter(
+                category_id=int(selected_category)
+            )
+        else:
+            courses = courses.none()
+
+    # Level Filtering
+    levels = Course.Level.choices
+
+    selected_level = request.GET.get(
+        'level', ''
+    ).strip()
+
+    if selected_level:
+        if selected_level in Course.Level.values:
+            courses = courses.filter(
+                level=selected_level
+            )
+        else:
+            courses = courses.none()
+
+    # Pagination
+    paginator = Paginator(courses, 6)
+
+    page_number = request.GET.get('page', 1)
+
+    page_obj = paginator.get_page(page_number)
+
+    # Preserve search and filter parameters
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+
     return render(
         request,
         'courses/course_list.html',
-        {'courses': courses}
+        {
+            'courses': page_obj.object_list,
+            'page_obj': page_obj,
+            'total_courses': paginator.count,
+            'search_query': search_query,
+            'categories': categories,
+            'selected_category': selected_category,
+            'levels': levels,
+            'selected_level': selected_level,
+            'query_params': query_params.urlencode()
+        }
     )
 
 

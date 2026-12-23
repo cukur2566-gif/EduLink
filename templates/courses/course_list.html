@@ -6,106 +6,310 @@
 {% block content %}
 <div class="container py-5">
 
+    <!-- Page Header -->
     <div class="text-center mb-5">
         <h1 class="fw-bold">Explore Courses</h1>
         <p class="text-muted">
-            Discover courses from approved tutors
-            and develop your skills.
+            Discover courses from approved tutors and develop your skills.
         </p>
     </div>
 
-    <div class="mb-4">
-        <span class="text-muted">
-            {{ courses|length }} course{{ courses|length|pluralize }} available
-        </span>
+    <!-- Search and Filters -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <form method="get"
+                  action="{% url 'courses:course_list' %}">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- Search -->
+                    <div class="col-lg-5 col-md-12">
+                        <label for="search" class="form-label">
+                            Search Courses
+                        </label>
+
+                        <input type="search"
+                               id="search"
+                               name="q"
+                               class="form-control"
+                               placeholder="Search courses or tutors..."
+                               value="{{ search_query }}">
+                    </div>
+
+                    <!-- Category -->
+                    <div class="col-lg-3 col-md-6">
+                        <label for="category" class="form-label">
+                            Category
+                        </label>
+
+                        <select name="category"
+                                id="category"
+                                class="form-select">
+
+                            <option value="">All Categories</option>
+
+                            {% for category in categories %}
+                                <option value="{{ category.pk }}"
+                                    {% if selected_category == category.pk|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- Level -->
+                    <div class="col-lg-2 col-md-6">
+                        <label for="level" class="form-label">
+                            Level
+                        </label>
+
+                        <select name="level"
+                                id="level"
+                                class="form-select">
+
+                            <option value="">All Levels</option>
+
+                            {% for value, label in levels %}
+                                <option value="{{ value }}"
+                                    {% if selected_level == value %}
+                                        selected
+                                    {% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-lg-2 col-md-12">
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary flex-grow-1">
+                                Search
+                            </button>
+
+                            <a href="{% url 'courses:course_list' %}"
+                               class="btn btn-outline-secondary">
+                                Reset
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
     </div>
 
+    <!-- Results Count -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <p class="text-muted mb-0">
+            {{ total_courses }}
+            course{{ total_courses|pluralize }} available
+        </p>
+
+        {% if total_courses %}
+            <small class="text-muted">
+                Showing {{ page_obj.start_index }}
+                - {{ page_obj.end_index }}
+                of {{ total_courses }}
+            </small>
+        {% endif %}
+
+    </div>
+
+    <!-- Course Cards -->
     <div class="row g-4">
 
         {% for course in courses %}
 
-        <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm border-0">
+            <div class="col-12 col-md-6 col-lg-4">
 
-                {% if course.image %}
-                    <img src="{{ course.image.url }}"
-                         class="card-img-top"
-                         alt="{{ course.title }}"
-                         style="height: 200px; object-fit: cover;">
-                {% else %}
-                    <div class="bg-light d-flex align-items-center justify-content-center"
-                         style="height: 200px;">
-                        <span class="text-muted">No Course Image</span>
-                    </div>
-                {% endif %}
+                <div class="card h-100 shadow-sm border-0">
 
-                <div class="card-body">
+                    {% if course.image %}
+                        <img src="{{ course.image.url }}"
+                             class="card-img-top"
+                             alt="{{ course.title }}"
+                             style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center"
+                             style="height: 200px;">
+                            <span class="text-muted">
+                                No Course Image
+                            </span>
+                        </div>
+                    {% endif %}
 
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="badge bg-primary">
-                            {{ course.category.name }}
-                        </span>
+                    <div class="card-body">
 
-                        <span class="badge bg-secondary">
-                            {{ course.get_level_display }}
-                        </span>
-                    </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
 
-                    <h5 class="card-title fw-bold">
-                        {{ course.title }}
-                    </h5>
+                            <span class="badge bg-primary">
+                                {{ course.category.name }}
+                            </span>
 
-                    <p class="card-text text-muted">
-                        {{ course.description|truncatewords:20 }}
-                    </p>
+                            <span class="badge bg-secondary">
+                                {{ course.get_level_display }}
+                            </span>
 
-                    <p class="small mb-2">
-                        <strong>Tutor:</strong>
-                        {{ course.tutor.get_full_name|default:course.tutor.username }}
-                    </p>
+                        </div>
 
-                    <p class="small text-muted">
-                        {{ course.lesson_count }}
-                        lesson{{ course.lesson_count|pluralize }}
-                    </p>
+                        <h5 class="card-title fw-bold">
+                            {{ course.title }}
+                        </h5>
 
-                </div>
+                        <p class="card-text text-muted">
+                            {{ course.description|truncatewords:20 }}
+                        </p>
 
-                <div class="card-footer bg-white border-0 p-3">
-                    <div class="d-flex justify-content-between align-items-center">
+                        <p class="small mb-2">
+                            <strong>Tutor:</strong>
+                            {{ course.tutor.get_full_name|default:course.tutor.username }}
+                        </p>
 
-                        <span class="fs-5 fw-bold text-primary">
-                            {% if course.price == 0 %}
-                                Free
-                            {% else %}
-                                ${{ course.price|floatformat:2 }}
-                            {% endif %}
-                        </span>
-
-                        <a href="{% url 'courses:course_detail' course.pk %}"
-                             class="btn btn-primary btn-sm">
-                                 View Details
-                        </a>
+                        <p class="small text-muted mb-0">
+                            {{ course.lesson_count }}
+                            lesson{{ course.lesson_count|pluralize }}
+                        </p>
 
                     </div>
+
+                    <div class="card-footer bg-white border-0 p-3">
+
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <span class="fw-bold text-primary fs-5">
+                                {% if course.price == 0 %}
+                                    Free
+                                {% else %}
+                                    ${{ course.price|floatformat:2 }}
+                                {% endif %}
+                            </span>
+
+                            <a href="{% url 'courses:course_detail' course.pk %}"
+                               class="btn btn-primary btn-sm">
+                                View Details
+                            </a>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
             </div>
-        </div>
 
         {% empty %}
 
-        <div class="col-12">
-            <div class="card border-0 shadow-sm text-center p-5">
-                <h4>No Courses Available</h4>
-                <p class="text-muted mb-0">
-                    New courses will be available soon.
-                </p>
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+
+                        <h4>No Courses Available</h4>
+
+                        {% if search_query or selected_category or selected_level %}
+
+                            <p class="text-muted">
+                                No courses match your search or filters.
+                            </p>
+
+                            <a href="{% url 'courses:course_list' %}"
+                               class="btn btn-outline-primary">
+                                Clear Filters
+                            </a>
+
+                        {% else %}
+
+                            <p class="text-muted">
+                                New courses will be available soon.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+                </div>
             </div>
-        </div>
 
         {% endfor %}
 
     </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+
+        <nav class="mt-5" aria-label="Course pagination">
+
+            <ul class="pagination justify-content-center flex-wrap">
+
+                {% if page_obj.has_previous %}
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page=1">
+                            First
+                        </a>
+                    </li>
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+                    </li>
+
+                {% else %}
+
+                    <li class="page-item disabled">
+                        <span class="page-link">Previous</span>
+                    </li>
+
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link" aria-current="page">
+                        {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+                    </li>
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.paginator.num_pages }}">
+                            Last
+                        </a>
+                    </li>
+
+                {% else %}
+
+                    <li class="page-item disabled">
+                        <span class="page-link">Next</span>
+                    </li>
+
+                {% endif %}
+
+            </ul>
+
+        </nav>
+
+    {% endif %}
+
 </div>
 {% endblock %}

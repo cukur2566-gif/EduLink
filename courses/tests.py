@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.test import TestCase, Client
 from django.urls import reverse
-
+from django.contrib.auth.models import User
 from accounts.models import Profile
 from courses.models import Category, Course, Enrollment
 
@@ -1202,3 +1202,435 @@ class CourseDetailTests(TestCase):
         response = self.client.post(self.url)
 
         self.assertEqual(response.status_code, 405)
+
+class CourseSearchFilterPaginationTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.web_category = Category.objects.create(
+            name='Web Development'
+        )
+
+        cls.network_category = Category.objects.create(
+            name='Networking'
+        )
+
+        cls.tutor = User.objects.create_user(
+            username='search_tutor',
+            first_name='Mohammed',
+            last_name='Hassan'
+        )
+
+        Profile.objects.create(
+            user=cls.tutor,
+            role='tutor',
+            is_approved=True
+        )
+
+        cls.pending_tutor = User.objects.create_user(
+            username='search_pending_tutor'
+        )
+
+        Profile.objects.create(
+            user=cls.pending_tutor,
+            role='tutor',
+            is_approved=False
+        )
+
+        cls.django_course = Course.objects.create(
+            tutor=cls.tutor,
+            category=cls.web_category,
+            title='Django Masterclass',
+            description='Learn authentication and REST APIs.',
+            level='intermediate',
+            price=75,
+            is_published=True
+        )
+
+        cls.python_course = Course.objects.create(
+            tutor=cls.tutor,
+            category=cls.web_category,
+            title='Python Fundamentals',
+            description='Learn Python programming.',
+            level='beginner',
+            price=30,
+            is_published=True
+        )
+
+        cls.network_course = Course.objects.create(
+            tutor=cls.tutor,
+            category=cls.network_category,
+            title='Advanced Networking',
+            description='Learn computer networks.',
+            level='advanced',
+            price=50,
+            is_published=True
+        )
+
+        cls.draft_course = Course.objects.create(
+            tutor=cls.tutor,
+            category=cls.web_category,
+            title='Hidden Django Draft',
+            description='Unpublished course.',
+            level='intermediate',
+            price=25,
+            is_published=False
+        )
+
+        cls.pending_course = Course.objects.create(
+            tutor=cls.pending_tutor,
+            category=cls.web_category,
+            title='Hidden Django Pending',
+            description='Unapproved tutor course.',
+            level='intermediate',
+            price=25,
+            is_published=True
+        )
+
+    def setUp(self):
+        self.url = reverse('courses:course_list')
+
+    def get_course_ids(self, response):
+        return {
+            course.pk
+            for course in response.context['courses']
+        }
+
+    def create_pagination_courses(self):
+        for i in range(12):
+            Course.objects.create(
+                tutor=self.tutor,
+                category=self.web_category,
+                title=f'Django Pagination Course {i}',
+                description='Pagination testing.',
+                level='intermediate',
+                price=20,
+                is_published=True
+            )
+
+    # Search Tests
+
+    def test_search_by_title(self):
+        response = self.client.get(self.url, {'q': 'Django'})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.get_course_ids(response),
+            {self.django_course.pk}
+        )
+
+    def test_search_case_insensitive(self):
+        response = self.client.get(self.url, {'q': 'DJANGO'})
+
+        self.assertEqual(
+            self.get_course_ids(response),
+            {self.django_course.pk}
+        )
+
+    def test_search_by_description(self):
+        response = self.client.get(self.url, {'q': 'REST APIs'})
+
+        self.assertEqual(
+            self.get_course_ids(response),
+            {self.django_course.pk}
+        )
+
+    def test_search_by_tutor_first_name(self):
+        response = self.client.get(self.url, {'q': 'Mohammed'})
+
+        self.assertEqual(response.context['total_courses'], 3)
+
+    def test_search_by_tutor_last_name(self):
+        response = self.client.get(self.url, {'q': 'Hassan'})
+
+        self.assertEqual(response.context['total_courses'], 3)
+
+    def test_search_by_tutor_username(self):
+        response = self.client.get(
+            self.url,
+            {'q': 'search_tutor'}
+        )
+
+        self.assertEqual(response.context['total_courses'], 3)
+
+    def test_search_no_results(self):
+        response = self.client.get(
+            self.url,
+            {'q': 'NonexistentCourse123'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_courses'], 0)
+        self.assertContains(response, 'No Courses Available')
+        self.assertContains(response, 'Clear Filters')
+
+    def test_empty_search_returns_all_visible_courses(self):
+        response = self.client.get(self.url, {'q': '   '})
+
+        self.assertEqual(response.context['total_courses'], 3)
+
+    # Category Tests
+
+    def test_category_filter(self):
+        response = self.client.get(
+            self.url,
+            {'category': self.web_category.pk}
+        )
+
+        self.assertEqual(
+            self.get_course_ids(response),
+            {
+                self.django_course.pk,
+                self.python_course.pk
+            }
+        )
+
+    def test_invalid_category(self):
+        response = self.client.get(
+            self.url,
+            {'category': 'invalid'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_courses'], 0)
+
+    def test_missing_category(self):
+        missing_id = Category.objects.latest('id').pk + 1
+
+        response = self.client.get(
+            self.url,
+            {'category': missing_id}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_courses'], 0)
+
+    def test_empty_category_returns_all_visible_courses(self):
+        response = self.client.get(
+            self.url,
+            {'category': ''}
+        )
+
+        self.assertEqual(response.context['total_courses'], 3)
+
+    # Level Tests
+
+    def test_level_filter(self):
+        response = self.client.get(
+            self.url,
+            {'level': 'intermediate'}
+        )
+
+        self.assertEqual(
+            self.get_course_ids(response),
+            {self.django_course.pk}
+        )
+
+    def test_invalid_level(self):
+        response = self.client.get(
+            self.url,
+            {'level': 'invalid'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_courses'], 0)
+
+    def test_empty_level_returns_all_visible_courses(self):
+        response = self.client.get(
+            self.url,
+            {'level': ''}
+        )
+
+        self.assertEqual(response.context['total_courses'], 3)
+
+    # Combined Filters
+
+    def test_combined_search_category_and_level(self):
+        response = self.client.get(self.url, {
+            'q': 'Django',
+            'category': self.web_category.pk,
+            'level': 'intermediate'
+        })
+
+        self.assertEqual(
+            self.get_course_ids(response),
+            {self.django_course.pk}
+        )
+
+    def test_nonmatching_combined_filters(self):
+        response = self.client.get(self.url, {
+            'q': 'Django',
+            'category': self.network_category.pk,
+            'level': 'advanced'
+        })
+
+        self.assertEqual(response.context['total_courses'], 0)
+
+    # Security Tests
+
+    def test_search_does_not_expose_draft_courses(self):
+        response = self.client.get(self.url, {'q': 'Django'})
+
+        self.assertNotIn(
+            self.draft_course.pk,
+            self.get_course_ids(response)
+        )
+
+        self.assertNotContains(
+            response,
+            self.draft_course.title
+        )
+
+    def test_search_does_not_expose_unapproved_tutor_courses(self):
+        response = self.client.get(self.url, {'q': 'Django'})
+
+        self.assertNotIn(
+            self.pending_course.pk,
+            self.get_course_ids(response)
+        )
+
+        self.assertNotContains(
+            response,
+            self.pending_course.title
+        )
+
+    # Pagination Tests
+
+    def test_pagination_page_size(self):
+        self.create_pagination_courses()
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.context['page_obj'].paginator.per_page,
+            6
+        )
+
+        self.assertEqual(len(response.context['courses']), 6)
+        self.assertEqual(response.context['total_courses'], 15)
+
+    def test_pagination_second_page(self):
+        self.create_pagination_courses()
+
+        response = self.client.get(self.url, {'page': 2})
+
+        self.assertEqual(response.context['page_obj'].number, 2)
+        self.assertEqual(len(response.context['courses']), 6)
+
+    def test_pagination_last_page(self):
+        self.create_pagination_courses()
+
+        response = self.client.get(self.url, {'page': 3})
+
+        self.assertEqual(response.context['page_obj'].number, 3)
+        self.assertEqual(len(response.context['courses']), 3)
+        self.assertFalse(response.context['page_obj'].has_next())
+
+    def test_invalid_page_falls_back_to_first_page(self):
+        response = self.client.get(
+            self.url,
+            {'page': 'invalid'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['page_obj'].number, 1)
+
+    def test_out_of_range_page_falls_back_to_last_page(self):
+        self.create_pagination_courses()
+
+        response = self.client.get(self.url, {'page': 999})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['page_obj'].number, 3)
+
+    def test_pagination_preserves_filters(self):
+        self.create_pagination_courses()
+
+        response = self.client.get(self.url, {
+            'q': 'Django',
+            'category': self.web_category.pk,
+            'level': 'intermediate',
+            'page': 1
+        })
+
+        expected = (
+            f'q=Django&amp;category={self.web_category.pk}'
+            '&amp;level=intermediate&amp;page=2'
+        )
+
+        self.assertContains(response, expected)
+        self.assertEqual(response.context['total_courses'], 13)
+
+    def test_pagination_has_no_duplicate_courses(self):
+        self.create_pagination_courses()
+
+        ids = []
+
+        for number in range(1, 4):
+            response = self.client.get(
+                self.url,
+                {'page': number}
+            )
+
+            ids.extend(
+                course.pk
+                for course in response.context['courses']
+            )
+
+        self.assertEqual(len(ids), 15)
+        self.assertEqual(len(set(ids)), 15)
+
+    # User Interface Tests
+
+    def test_search_and_filter_form_visible(self):
+        response = self.client.get(self.url)
+
+        self.assertContains(response, 'name="q"')
+        self.assertContains(response, 'name="category"')
+        self.assertContains(response, 'name="level"')
+        self.assertContains(response, 'Reset')
+
+    def test_selected_filters_preserved(self):
+        response = self.client.get(self.url, {
+            'q': 'Django',
+            'category': self.web_category.pk,
+            'level': 'intermediate'
+        })
+
+        self.assertEqual(
+            response.context['search_query'],
+            'Django'
+        )
+
+        self.assertEqual(
+            response.context['selected_category'],
+            str(self.web_category.pk)
+        )
+
+        self.assertEqual(
+            response.context['selected_level'],
+            'intermediate'
+        )
+
+        self.assertContains(response, 'value="Django"')
+
+    def test_results_count_displayed(self):
+        response = self.client.get(self.url)
+
+        html = ' '.join(response.content.decode().split())
+
+        self.assertIn('3 courses available', html)
+        self.assertIn('Showing 1 - 3 of 3', html)
+
+    def test_pagination_hidden_for_empty_results(self):
+        response = self.client.get(
+            self.url,
+            {'q': 'NonexistentCourse123'}
+        )
+
+        self.assertNotContains(
+            response,
+            'aria-label="Course pagination"'
+        )
+
+
