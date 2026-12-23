@@ -1168,22 +1168,22 @@ class CourseDetailTests(TestCase):
             f'href="{reverse("accounts:register")}"'
         )
 
-    def test_student_enrollment_placeholder_visible(self):
+    def test_student_enrollment_button_visible(self):
         self.client.force_login(self.student)
         response = self.client.get(self.url)
 
         self.assertContains(
             response,
-            'Enrollment Coming Soon'
+            'Enroll Now'
         )
 
-    def test_tutor_enrollment_placeholder_hidden(self):
+    def test_tutor_enrollment_button_hidden(self):
         self.client.force_login(self.tutor)
         response = self.client.get(self.url)
 
         self.assertNotContains(
             response,
-            'Enrollment Coming Soon'
+            'Enroll Now'
         )
 
     def test_catalog_contains_details_link(self):

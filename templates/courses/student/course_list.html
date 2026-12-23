@@ -1,0 +1,168 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Courses | EduLink{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="fw-bold">My Courses</h1>
+            <p class="text-muted">
+                Manage your enrolled courses and track your learning progress.
+            </p>
+        </div>
+
+        <a href="{% url 'courses:course_list' %}"
+           class="btn btn-primary">
+            Explore Courses
+        </a>
+
+    </div>
+
+    {% if enrollments %}
+
+        <p class="text-muted">
+            Total enrolled courses: {{ enrollments|length }}
+        </p>
+
+        <div class="row g-4">
+
+            {% for enrollment in enrollments %}
+
+                {% with course=enrollment.course progress=enrollment.progress %}
+
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card h-100 shadow-sm border-0">
+
+                        {% if course.image %}
+
+                            <img src="{{ course.image.url }}"
+                                 class="card-img-top"
+                                 alt="{{ course.title }}"
+                                 style="height: 200px; object-fit: cover;">
+
+                        {% else %}
+
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                 style="height: 200px;">
+                                <span class="text-muted">Course Image</span>
+                            </div>
+
+                        {% endif %}
+
+                        <div class="card-body">
+
+                            <span class="badge bg-primary mb-2">
+                                {{ course.category.name }}
+                            </span>
+
+                            <span class="badge bg-secondary mb-2">
+                                {{ course.get_level_display }}
+                            </span>
+
+                            <h5 class="card-title fw-bold">
+                                {{ course.title }}
+                            </h5>
+
+                            <p class="text-muted small">
+                                Instructor:
+                                {{ course.tutor.get_full_name|default:course.tutor.username }}
+                            </p>
+
+                            <p class="card-text">
+                                {{ course.description|truncatewords:20 }}
+                            </p>
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Your Progress</span>
+                                <strong>{{ progress }}%</strong>
+                            </div>
+
+                            <div class="progress mb-3">
+
+                                <div class="progress-bar bg-success"
+                                     role="progressbar"
+                                     style="width: {{ progress }}%;"
+                                     aria-valuenow="{{ progress }}"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+
+                            </div>
+
+                            <p class="small text-muted mb-0">
+                                Enrolled on:
+                                {{ enrollment.enrolled_at|date:"M d, Y" }}
+                            </p>
+
+                        </div>
+
+                        <div class="card-footer bg-white border-0 pb-3">
+
+                            {% if course.is_published and course.tutor.profile.is_approved and course.tutor.profile.role == 'tutor' %}
+
+                                <a href="{% url 'courses:course_detail' course.pk %}"
+                                   class="btn btn-primary w-100">
+                                    View Course
+                                </a>
+
+                            {% else %}
+
+                                <div class="alert alert-warning mb-0 text-center">
+                                    Course Currently Unavailable
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endwith %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm text-center py-5">
+
+            <div class="card-body">
+
+                <h3 class="fw-bold">No Enrolled Courses Yet</h3>
+
+                <p class="text-muted">
+                    Explore our courses and start your learning journey.
+                </p>
+
+                <a href="{% url 'courses:course_list' %}"
+                   class="btn btn-primary">
+                    Browse Courses
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    <div class="mt-4">
+
+        <a href="{% url 'accounts:dashboard' %}"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

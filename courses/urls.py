@@ -11,7 +11,7 @@ urlpatterns = [
     
    path('', views.course_list, name='course_list'),
    path('<int:pk>/', views.course_detail, name='course_detail'),
-
+ 
     path(
         'tutor/',
         views.tutor_course_list,
@@ -54,4 +54,17 @@ urlpatterns = [
         views.tutor_lesson_delete,
         name='tutor_lesson_delete'
     ),
+
+    path(
+    '<int:pk>/enroll/',
+    views.enroll_course,
+    name='enroll_course'
+   ),
+
+    path(
+     'student/my-courses/',
+      views.student_course_list,
+      name='student_course_list'
+    ),
+
 ]

@@ -1,3 +1,4 @@
+from courses.models import Enrollment
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -101,32 +102,36 @@ def logout_view(request):
     return redirect('accounts:login')
 
 
+
 @login_required
 def dashboard_view(request):
-
     if request.user.is_superuser:
         return redirect('admin:index')
 
-    profile = getattr(
-        request.user, 'profile', None
-    )
+    profile = getattr(request.user, 'profile', None)
 
-    if profile is None:
-        raise PermissionDenied(
-            'User profile is required.'
-        )
+    if not profile:
+        raise PermissionDenied('User profile is required.')
 
-    context = {
-        'profile': profile,
-    }
-
-    if profile.role == Profile.Role.STUDENT:
+    if profile.role == 'student':
+        enrolled_courses_count = Enrollment.objects.filter(
+            student=request.user
+        ).count()
 
         return render(
             request,
             'accounts/student_dashboard.html',
-            context
+            {
+                'profile': profile,
+                'enrolled_courses_count': enrolled_courses_count
+            }
         )
+
+    return render(
+        request,
+        'accounts/tutor_dashboard.html',
+        {'profile': profile}
+    )
 
     if profile.role == Profile.Role.TUTOR:
 

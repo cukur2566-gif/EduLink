@@ -15,13 +15,39 @@
 
 <div class="row g-4">
 
-    <div class="col-md-4">
-        <div class="card dashboard-card">
-            <h4>My Courses</h4>
-            <p>Manage your enrolled courses.</p>
-            <span class="text-muted">Coming soon</span>
+    
+<div class="col-md-4">
+
+    <div class="card h-100 shadow-sm border-0">
+
+        <div class="card-body">
+
+            <h5 class="card-title fw-bold">
+                My Courses
+            </h5>
+
+            <h2 class="text-primary fw-bold">
+                {{ enrolled_courses_count }}
+            </h2>
+
+            <p class="text-muted">
+                Enrolled Courses
+            </p>
+
+            <p>
+                View your courses and track your learning progress.
+            </p>
+
+            <a href="{% url 'courses:student_course_list' %}"
+               class="btn btn-primary w-100">
+                My Courses
+            </a>
+
         </div>
+
     </div>
+
+</div>
 
     <div class="col-md-4">
         <div class="card dashboard-card">

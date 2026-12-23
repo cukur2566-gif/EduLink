@@ -1,3 +1,11 @@
+from django.core.exceptions import ValidationError
+from django.views.decorators.http import require_POST
+
+
+from accounts.decorators import student_required
+from .models import Enrollment
+from .services import EnrollmentService
+
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.contrib import messages
@@ -118,39 +126,69 @@ def tutor_course_update(request, pk):
     )
 
 
+
 @approved_tutor_required
 @require_http_methods(["GET", "POST"])
 def tutor_course_delete(request, pk):
 
-    course = get_object_or_404(
-        Course,
-        pk=pk,
-        tutor=request.user
-    )
-
     if request.method == 'POST':
 
-        if course.enrollments.exists():
+        try:
+            with transaction.atomic():
 
-            messages.error(
-                request,
-                'Cannot delete a course with enrolled students.'
-            )
+                course = get_object_or_404(
+                    Course.objects.select_for_update(),
+                    pk=pk,
+                    tutor=request.user
+                )
 
-            return redirect(
-                'courses:tutor_course_list'
-            )
+                has_enrollments = (
+                    Enrollment.objects
+                    .select_for_update()
+                    .filter(course_id=course.pk)
+                    .exists()
+                )
 
-        course.delete()
+                if has_enrollments:
+
+                    messages.error(
+                        request,
+                        'Cannot delete a course with enrolled students.'
+                    )
+
+                    return redirect(
+                        'courses:tutor_course_list'
+                    )
+
+                course.delete()
+
+        except IntegrityError as error:
+
+            if error.args and error.args[0] == 1451:
+
+                messages.error(
+                    request,
+                    'Cannot delete a course with enrolled students.'
+                )
+
+                return redirect(
+                    'courses:tutor_course_list'
+                )
+
+            raise
 
         messages.success(
             request,
             'Course deleted successfully.'
         )
 
-        return redirect(
-            'courses:tutor_course_list'
-        )
+        return redirect('courses:tutor_course_list')
+
+    course = get_object_or_404(
+        Course,
+        pk=pk,
+        tutor=request.user
+    )
 
     return render(
         request,
@@ -430,10 +468,13 @@ def course_list(request):
 
 
 # Public Course Details
+
 @require_http_methods(["GET"])
 def course_detail(request, pk):
+
     courses = (
-        Course.objects.filter(
+        Course.objects
+        .filter(
             is_published=True,
             tutor__profile__role='tutor',
             tutor__profile__is_approved=True
@@ -443,9 +484,7 @@ def course_detail(request, pk):
             'tutor',
             'tutor__profile'
         )
-        .annotate(
-            lesson_count=Count('lessons')
-        )
+        .annotate(lesson_count=Count('lessons'))
     )
 
     course = get_object_or_404(courses, pk=pk)
@@ -456,11 +495,68 @@ def course_detail(request, pk):
         .values('id', 'title', 'order')
     )
 
+    enrollment = None
+    is_student = False
+
+    if request.user.is_authenticated:
+        profile = getattr(request.user, 'profile', None)
+
+        if profile and profile.role == 'student':
+            is_student = True
+
+            enrollment = Enrollment.objects.filter(
+                student=request.user,
+                course=course
+            ).first()
+
     return render(
         request,
         'courses/course_detail.html',
         {
             'course': course,
-            'lessons': lessons
+            'lessons': lessons,
+            'is_student': is_student,
+            'enrollment': enrollment
         }
+    )
+
+@student_required
+@require_POST
+def enroll_course(request, pk):
+    try:
+        EnrollmentService.enroll(
+            student=request.user,
+            course_id=pk
+        )
+    except ValidationError as error:
+        messages.warning(request, error.message)
+    else:
+        messages.success(
+            request,
+            'You have successfully enrolled in this course.'
+        )
+
+    return redirect('courses:course_detail', pk=pk)
+
+
+@student_required
+@require_http_methods(["GET"])
+def student_course_list(request):
+
+    enrollments = (
+        Enrollment.objects
+        .filter(student=request.user)
+        .select_related(
+            'course',
+            'course__category',
+            'course__tutor',
+            'course__tutor__profile'
+        )
+        .order_by('-enrolled_at', '-id')
+    )
+
+    return render(
+        request,
+        'courses/student/course_list.html',
+        {'enrollments': enrollments}
     )
