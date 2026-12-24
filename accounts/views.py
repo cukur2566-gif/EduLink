@@ -1,4 +1,5 @@
 from courses.models import Enrollment
+from courses.favorites import FavoritesService
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -114,36 +115,19 @@ def dashboard_view(request):
         raise PermissionDenied('User profile is required.')
 
     if profile.role == 'student':
-        enrolled_courses_count = Enrollment.objects.filter(
-            student=request.user
-        ).count()
+        enrolled_courses_count = Enrollment.objects.filter(student=request.user).count()
+        favorites_count = FavoritesService.count(request)
 
-        return render(
-            request,
-            'accounts/student_dashboard.html',
-            {
-                'profile': profile,
-                'enrolled_courses_count': enrolled_courses_count
-            }
-        )
+        return render(request, 'accounts/student_dashboard.html', {
+            'profile': profile,
+            'enrolled_courses_count': enrolled_courses_count,
+            'favorites_count': favorites_count,
+        })
 
-    return render(
-        request,
-        'accounts/tutor_dashboard.html',
-        {'profile': profile}
-    )
+    if profile.role == 'tutor':
+        return render(request, 'accounts/tutor_dashboard.html', {'profile': profile})
 
-    if profile.role == Profile.Role.TUTOR:
-
-        return render(
-            request,
-            'accounts/tutor_dashboard.html',
-            context
-        )
-
-    raise PermissionDenied(
-        'Invalid user role.'
-    )
+    raise PermissionDenied('Invalid user role.')
 
 
 @login_required

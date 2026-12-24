@@ -1,3 +1,4 @@
+from courses.favorites import FavoritesService
 from django.core.exceptions import ValidationError
 from django.views.decorators.http import require_POST
 from django.http import HttpResponseBadRequest
@@ -450,11 +451,22 @@ def course_list(request):
     query_params = request.GET.copy()
     query_params.pop('page', None)
 
+    is_student = False
+    favorite_ids = set()
+
+    if request.user.is_authenticated:
+        profile = getattr(request.user, 'profile', None)
+        if profile and profile.role == 'student':
+            is_student = True
+            favorite_ids = set(FavoritesService.get_ids(request))
+
     return render(
         request,
         'courses/course_list.html',
         {
             'courses': page_obj.object_list,
+            'is_student': is_student,
+            'favorite_ids': favorite_ids,
             'page_obj': page_obj,
             'total_courses': paginator.count,
             'search_query': search_query,
@@ -542,8 +554,24 @@ def course_detail(request, pk):
                 ),
                 first_lesson
             )
+                
+    is_favorite = (
+        is_student
+        and FavoritesService.contains(request, course.pk)
+    )
+                 
+    is_student = False
+    favorite_ids = set()
+
+    if request.user.is_authenticated:
+        profile = getattr(request.user, 'profile', None)
+        if profile and profile.role == 'student':
+            is_student = True
+            favorite_ids = set(FavoritesService.get_ids(request))
 
     context = {
+        'is_student': is_student,
+        'favorite_ids': favorite_ids,
         'course': course,
         'lessons': lessons,
         'is_student': is_student,
@@ -552,6 +580,7 @@ def course_detail(request, pk):
         'resume_lesson': resume_lesson,
         'completed_count': len(completed_lesson_ids),
         'total_lessons': len(lessons),
+        'is_favorite': is_favorite,
     }
 
     return render(
@@ -658,7 +687,7 @@ def student_lesson_detail(request, course_id, lesson_id):
 
             if index + 1 < total_lessons:
                 next_lesson = lessons[index + 1]
-
+    
     context = {
         'course': course,
         'lesson': lesson,
@@ -718,3 +747,65 @@ def student_lesson_completion(request, course_id, lesson_id):
         course_id=course_id,
         lesson_id=lesson_id
     )
+
+
+@student_required
+@require_POST
+def add_favorite(request, pk):
+
+    added = FavoritesService.add(request, pk)
+
+    if added:
+        messages.success(
+            request,
+            'Course added to your favorites.'
+        )
+    else:
+        messages.info(
+            request,
+            'This course is already in your favorites.'
+        )
+
+    return redirect('courses:course_detail', pk=pk)
+
+
+@student_required
+@require_POST
+def remove_favorite(request, pk):
+
+    removed = FavoritesService.remove(request, pk)
+
+    if removed:
+        messages.success(
+            request,
+            'Course removed from your favorites.'
+        )
+    else:
+        messages.info(
+            request,
+            'This course is not in your favorites.'
+        )
+
+    return redirect('courses:favorite_list')
+
+
+@student_required
+@require_http_methods(["GET"])
+def favorite_list(request):
+
+    courses = (
+        FavoritesService.get_courses(request)
+        .annotate(lesson_count=Count('lessons'))
+    )
+
+    context = {
+        'courses': courses,
+        'total_favorites': courses.count(),
+    }
+
+    return render(
+        request,
+        'courses/student/favorite_list.html',
+        context
+    )
+

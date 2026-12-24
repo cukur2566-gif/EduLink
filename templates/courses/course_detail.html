@@ -267,6 +267,55 @@
 
 {% elif is_student %}
 
+
+{% if is_student %}
+
+    <hr>
+
+    {% if is_favorite %}
+
+        <form method="post"
+              action="{% url 'courses:remove_favorite' course.pk %}">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn btn-outline-danger w-100 mb-2">
+
+                &#9829; Remove from Favorites
+
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <form method="post"
+              action="{% url 'courses:add_favorite' course.pk %}">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn btn-outline-danger w-100 mb-2">
+
+                &#9825; Add to Favorites
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <a href="{% url 'courses:favorite_list' %}"
+       class="btn btn-outline-secondary w-100">
+
+        My Favorites
+
+    </a>
+
+{% endif %}
+
+
     {% if enrollment %}
 
         <div class="alert alert-success text-center">
@@ -321,10 +370,6 @@
     </div>
 
 {% endif %}
-
-            
-             
-
 
 
         <a href="{% url 'courses:student_course_list' %}"

@@ -80,5 +80,24 @@ urlpatterns = [
         name='student_lesson_completion'
     ),
 
+    # Session Favorites
+    path(
+        'student/favorites/',
+        views.favorite_list,
+        name='favorite_list'
+    ),
+
+    path(
+        '<int:pk>/favorite/add/',
+        views.add_favorite,
+        name='add_favorite'
+    ),
+
+    path(
+        '<int:pk>/favorite/remove/',
+        views.remove_favorite,
+        name='remove_favorite'
+    ),
+
 
 ]

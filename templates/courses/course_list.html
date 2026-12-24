@@ -201,6 +201,47 @@
                                 View Details
                             </a>
 
+{% if is_student %}
+
+    {% if course.pk in favorite_ids %}
+
+        <form method="post"
+              action="{% url 'courses:remove_favorite' course.pk %}"
+              class="mt-2">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn btn-outline-danger w-100">
+
+                &#9829; Remove from Favorites
+
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <form method="post"
+              action="{% url 'courses:add_favorite' course.pk %}"
+              class="mt-2">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn btn-outline-danger w-100">
+
+                &#9825; Add to Favorites
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+{% endif %}
+
+
                         </div>
 
                     </div>
