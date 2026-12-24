@@ -1,10 +1,10 @@
 from django.core.exceptions import ValidationError
 from django.views.decorators.http import require_POST
-
+from django.http import HttpResponseBadRequest
 
 from accounts.decorators import student_required
 from .models import Enrollment
-from .services import EnrollmentService
+from .services import EnrollmentService, LessonProgressService
 
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
@@ -469,55 +469,95 @@ def course_list(request):
 
 # Public Course Details
 
+
+
 @require_http_methods(["GET"])
 def course_detail(request, pk):
 
-    courses = (
-        Course.objects
-        .filter(
-            is_published=True,
-            tutor__profile__role='tutor',
-            tutor__profile__is_approved=True
-        )
-        .select_related(
-            'category',
-            'tutor',
-            'tutor__profile'
-        )
-        .annotate(lesson_count=Count('lessons'))
+    courses = Course.objects.filter(
+        is_published=True,
+        tutor__profile__role='tutor',
+        tutor__profile__is_approved=True
+    ).select_related(
+        'category',
+        'tutor',
+        'tutor__profile'
+    ).annotate(
+        lesson_count=Count('lessons')
     )
 
     course = get_object_or_404(courses, pk=pk)
 
-    lessons = (
-        course.lessons
-        .order_by('order', 'id')
+    lessons = list(
+        course.lessons.order_by('order', 'id')
         .values('id', 'title', 'order')
     )
 
     enrollment = None
     is_student = False
+    completed_lesson_ids = set()
+    first_lesson = None
+    resume_lesson = None
 
     if request.user.is_authenticated:
+
         profile = getattr(request.user, 'profile', None)
 
         if profile and profile.role == 'student':
+
             is_student = True
 
-            enrollment = Enrollment.objects.filter(
-                student=request.user,
-                course=course
-            ).first()
+            enrollment = (
+                Enrollment.objects
+                .filter(
+                    student=request.user,
+                    course=course
+                )
+                .with_progress()
+                .first()
+            )
+
+    if enrollment:
+
+        completed_lesson_ids = set(
+            enrollment.completed_lessons
+            .filter(course_id=course.pk)
+            .values_list('id', flat=True)
+        )
+
+        for lesson in lessons:
+
+            lesson['is_completed'] = (
+                lesson['id'] in completed_lesson_ids
+            )
+
+        if lessons:
+
+            first_lesson = lessons[0]
+
+            resume_lesson = next(
+                (
+                    lesson for lesson in lessons
+                    if not lesson['is_completed']
+                ),
+                first_lesson
+            )
+
+    context = {
+        'course': course,
+        'lessons': lessons,
+        'is_student': is_student,
+        'enrollment': enrollment,
+        'first_lesson': first_lesson,
+        'resume_lesson': resume_lesson,
+        'completed_count': len(completed_lesson_ids),
+        'total_lessons': len(lessons),
+    }
 
     return render(
         request,
         'courses/course_detail.html',
-        {
-            'course': course,
-            'lessons': lessons,
-            'is_student': is_student,
-            'enrollment': enrollment
-        }
+        context
     )
 
 @student_required
@@ -539,6 +579,7 @@ def enroll_course(request, pk):
     return redirect('courses:course_detail', pk=pk)
 
 
+
 @student_required
 @require_http_methods(["GET"])
 def student_course_list(request):
@@ -552,11 +593,128 @@ def student_course_list(request):
             'course__tutor',
             'course__tutor__profile'
         )
+        .with_progress()
         .order_by('-enrolled_at', '-id')
     )
 
     return render(
         request,
         'courses/student/course_list.html',
-        {'enrollments': enrollments}
+        {
+            'enrollments': enrollments
+        }
+    )
+
+@student_required
+@require_http_methods(["GET"])
+def student_lesson_detail(request, course_id, lesson_id):
+
+    enrollment, lesson = LessonProgressService.get_lesson(
+        student=request.user,
+        course_id=course_id,
+        lesson_id=lesson_id
+    )
+
+    course = enrollment.course
+
+    lessons = list(
+        course.lessons.all()
+        .order_by('order', 'id')
+        .values('id', 'title', 'order')
+    )
+
+    completed_lesson_ids = set(
+        enrollment.completed_lessons
+        .filter(course_id=course.pk)
+        .values_list('id', flat=True)
+    )
+
+    total_lessons = len(lessons)
+
+    completed_count = sum(
+        item['id'] in completed_lesson_ids
+        for item in lessons
+    )
+
+    progress = (
+        round(completed_count / total_lessons * 100, 2)
+        if total_lessons
+        else 0.0
+    )
+
+    previous_lesson = None
+    next_lesson = None
+
+    for index, item in enumerate(lessons):
+
+        item['is_completed'] = (
+            item['id'] in completed_lesson_ids
+        )
+
+        if item['id'] == lesson.pk:
+
+            if index > 0:
+                previous_lesson = lessons[index - 1]
+
+            if index + 1 < total_lessons:
+                next_lesson = lessons[index + 1]
+
+    context = {
+        'course': course,
+        'lesson': lesson,
+        'enrollment': enrollment,
+        'lessons': lessons,
+        'is_completed': lesson.pk in completed_lesson_ids,
+        'total_lessons': total_lessons,
+        'completed_count': completed_count,
+        'progress': progress,
+        'previous_lesson': previous_lesson,
+        'next_lesson': next_lesson,
+    }
+
+    return render(
+        request,
+        'courses/student/lesson_detail.html',
+        context
+    )
+
+@student_required
+@require_POST
+def student_lesson_completion(request, course_id, lesson_id):
+
+    action = request.POST.get('action')
+
+    if action not in ('complete', 'incomplete'):
+
+        return HttpResponseBadRequest(
+            'Invalid completion action.'
+        )
+
+    completed = action == 'complete'
+
+    LessonProgressService.set_completion(
+        student=request.user,
+        course_id=course_id,
+        lesson_id=lesson_id,
+        completed=completed
+    )
+
+    if completed:
+
+        messages.success(
+            request,
+            'Lesson marked as completed.'
+        )
+
+    else:
+
+        messages.success(
+            request,
+            'Lesson marked as incomplete.'
+        )
+
+    return redirect(
+        'courses:student_lesson_detail',
+        course_id=course_id,
+        lesson_id=lesson_id
     )

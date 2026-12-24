@@ -55,42 +55,101 @@
 
                     <div class="list-group list-group-flush">
 
-                        {% for lesson in lessons %}
+                        
+{% for lesson in lessons %}
 
-                        <div class="list-group-item px-0 py-3">
-                            <div class="d-flex justify-content-between align-items-center">
+    <div class="list-group-item py-3">
 
-                                <div>
-                                    <span class="badge bg-light text-dark me-2">
-                                        {{ lesson.order }}
-                                    </span>
+        <div class="d-flex justify-content-between
+                    align-items-center gap-2">
 
-                                    {{ lesson.title }}
-                                </div>
+            <div>
 
-                                <span class="small text-muted">
-                                    Locked
-                                </span>
+                <span class="badge bg-secondary me-2">
+                    {{ lesson.order }}
+                </span>
 
-                            </div>
-                        </div>
+                {% if enrollment %}
 
-                        {% empty %}
+                    <a href="{% url 'courses:student_lesson_detail' course.pk lesson.id %}"
+                       class="text-decoration-none fw-semibold">
 
-                        <p class="text-muted">
-                            No lessons available yet.
-                        </p>
+                        {{ lesson.title }}
 
-                        {% endfor %}
+                    </a>
 
-                    </div>
+                {% else %}
 
-                    <div class="alert alert-info mt-3 mb-0">
-                        Lesson content is available to enrolled students.
-                    </div>
+                    <span>{{ lesson.title }}</span>
 
-                </div>
+                {% endif %}
+
             </div>
+
+            {% if enrollment %}
+
+                {% if lesson.is_completed %}
+
+                    <span class="badge bg-success">
+                        &#10003; Completed
+                    </span>
+
+                {% else %}
+
+                    <a href="{% url 'courses:student_lesson_detail' course.pk lesson.id %}"
+                       class="btn btn-sm btn-outline-primary">
+
+                        Open Lesson
+
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                <span class="badge bg-secondary">
+                    Locked
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+{% empty %}
+
+    <div class="list-group-item text-muted">
+        No lessons available yet.
+    </div>
+
+{% endfor %}
+
+
+                    
+{% if enrollment %}
+
+    <div class="alert alert-success mt-3">
+
+        You have full access to this course.
+
+        <strong>
+            {{ completed_count }} of
+            {{ total_lessons }} lessons completed.
+        </strong>
+
+    </div>
+
+{% else %}
+
+    <div class="alert alert-info mt-3">
+
+        Lesson content is available to enrolled students.
+
+    </div>
+
+{% endif %}
+
 
             <!-- Tutor Information -->
             <div class="card border-0 shadow-sm">
@@ -230,6 +289,43 @@
                 </div>
             </div>
         </div>
+
+           
+{% if resume_lesson %}
+
+    <a href="{% url 'courses:student_lesson_detail' course.pk resume_lesson.id %}"
+       class="btn btn-success w-100 mb-2">
+
+        {% if enrollment.progress == 100 %}
+
+            Review Course
+
+        {% elif completed_count == 0 %}
+
+            Start Learning
+
+        {% else %}
+
+            Continue Learning
+
+        {% endif %}
+
+    </a>
+
+{% else %}
+
+    <div class="alert alert-warning">
+
+        No lessons are available yet.
+
+    </div>
+
+{% endif %}
+
+            
+             
+
+
 
         <a href="{% url 'courses:student_course_list' %}"
            class="btn btn-success w-100">

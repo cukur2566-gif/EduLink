@@ -66,5 +66,19 @@ urlpatterns = [
       views.student_course_list,
       name='student_course_list'
     ),
+    
+    
+    path(
+        '<int:course_id>/lessons/<int:lesson_id>/',
+        views.student_lesson_detail,
+        name='student_lesson_detail'
+    ),
+
+    path(
+        '<int:course_id>/lessons/<int:lesson_id>/completion/',
+        views.student_lesson_completion,
+        name='student_lesson_completion'
+    ),
+
 
 ]

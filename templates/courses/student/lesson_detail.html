@@ -1,0 +1,332 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+    {{ lesson.title }} | EduLink
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Navigation -->
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-2 mb-4">
+
+        <a href="{% url 'courses:course_detail' course.pk %}"
+           class="btn btn-outline-secondary">
+
+            &larr; Back to Course
+
+        </a>
+
+        <a href="{% url 'courses:student_course_list' %}"
+           class="btn btn-outline-primary">
+
+            My Courses
+
+        </a>
+
+    </div>
+
+    <!-- Course Progress -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h2 class="h4 fw-bold mb-3">
+                {{ course.title }}
+            </h2>
+
+            <div class="d-flex justify-content-between mb-2">
+
+                <span class="fw-semibold">
+                    Course Progress
+                </span>
+
+                <span class="text-success fw-bold">
+                    {{ progress }}%
+                </span>
+
+            </div>
+
+            <div class="progress"
+                 role="progressbar"
+                 aria-label="Course progress"
+                 aria-valuenow="{{ progress }}"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 style="height: 12px;">
+
+                <div class="progress-bar bg-success"
+                     style="width: {{ progress }}%;">
+                </div>
+
+            </div>
+
+            <p class="text-muted small mt-2 mb-0">
+
+                {{ completed_count }} of
+                {{ total_lessons }} lessons completed
+
+            </p>
+
+            {% if progress == 100 %}
+
+                <div class="alert alert-success mt-3 mb-0">
+
+                    Congratulations! You have completed
+                    all lessons in this course.
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Course Curriculum -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="mb-0 fw-bold">
+                        Course Curriculum
+                    </h5>
+
+                </div>
+
+                <div class="list-group list-group-flush">
+
+                    {% for item in lessons %}
+
+                        <a href="{% url 'courses:student_lesson_detail' course.pk item.id %}"
+                           class="list-group-item list-group-item-action py-3
+                           {% if item.id == lesson.pk %}
+                               active
+                           {% endif %}"
+                           {% if item.id == lesson.pk %}
+                               aria-current="page"
+                           {% endif %}>
+
+                            <div class="d-flex
+                                        align-items-center gap-2">
+
+                                {% if item.is_completed %}
+
+                                    <span class="badge bg-success">
+                                        &#10003;
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        {{ item.order }}
+                                    </span>
+
+                                {% endif %}
+
+                                <span>
+                                    {{ item.title }}
+                                </span>
+
+                            </div>
+
+                            {% if item.id == lesson.pk %}
+
+                                <small class="d-block mt-1">
+                                    Current Lesson
+                                </small>
+
+                            {% endif %}
+
+                        </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Lesson Content -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex flex-wrap
+                                justify-content-between
+                                align-items-center gap-2 mb-3">
+
+                        <span class="badge bg-primary">
+
+                            Lesson {{ lesson.order }}
+
+                        </span>
+
+                        {% if is_completed %}
+
+                            <span class="badge bg-success">
+
+                                Completed
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+
+                                Not Completed
+
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <h1 class="h3 fw-bold mb-4">
+
+                        {{ lesson.title }}
+
+                    </h1>
+
+                    <!-- Lesson Video -->
+                    {% if lesson.video_url %}
+
+                        <div class="bg-light rounded p-4 mb-4">
+
+                            <h5 class="fw-bold">
+
+                                Lesson Video
+
+                            </h5>
+
+                            <p class="text-muted">
+
+                                Watch the video associated
+                                with this lesson.
+
+                            </p>
+
+                            <a href="{{ lesson.video_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-primary">
+
+                                Watch Lesson Video
+
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                    <!-- Lesson Text -->
+                    <div class="lesson-content mb-4">
+
+                        {{ lesson.content|linebreaks }}
+
+                    </div>
+
+                    <hr>
+
+                    <!-- Completion Form -->
+                    <form method="post"
+                          action="{% url 'courses:student_lesson_completion' course.pk lesson.pk %}">
+
+                        {% csrf_token %}
+
+                        {% if is_completed %}
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="incomplete">
+
+                            <button type="submit"
+                                    class="btn btn-outline-warning w-100">
+
+                                Mark as Incomplete
+
+                            </button>
+
+                        {% else %}
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="complete">
+
+                            <button type="submit"
+                                    class="btn btn-success w-100">
+
+                                &#10003; Mark as Completed
+
+                            </button>
+
+                        {% endif %}
+
+                    </form>
+
+                </div>
+
+                <!-- Previous and Next Lesson -->
+                <div class="card-footer bg-white p-3">
+
+                    <div class="d-flex flex-wrap
+                                justify-content-between gap-2">
+
+                        {% if previous_lesson %}
+
+                            <a href="{% url 'courses:student_lesson_detail' course.pk previous_lesson.id %}"
+                               class="btn btn-outline-secondary">
+
+                                &larr; Previous Lesson
+
+                            </a>
+
+                        {% else %}
+
+                            <span></span>
+
+                        {% endif %}
+
+                        {% if next_lesson %}
+
+                            <a href="{% url 'courses:student_lesson_detail' course.pk next_lesson.id %}"
+                               class="btn btn-primary">
+
+                                Next Lesson &rarr;
+
+                            </a>
+
+                        {% else %}
+
+                            <a href="{% url 'courses:course_detail' course.pk %}"
+                               class="btn btn-outline-primary">
+
+                                Back to Course
+
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
