@@ -351,3 +351,31 @@ textarea:focus-visible {
         scroll-behavior: auto !important;
     }
 }
+
+/* Navbar alignment */
+
+.navbar-nav .nav-item {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.navbar-nav .nav-link .bi {
+    margin-right: 0;
+    line-height: 1;
+}
+
+@media (min-width: 992px) {
+    .navbar-nav {
+        align-items: center;
+    }
+
+    .navbar-nav .nav-link {
+        white-space: nowrap;
+    }
+}
