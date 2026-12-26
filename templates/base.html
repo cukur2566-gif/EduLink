@@ -129,6 +129,23 @@
                                 <a class="nav-link {% if request.resolver_match.url_name == 'tutor_course_list' or request.resolver_match.url_name == 'tutor_course_create' or request.resolver_match.url_name == 'tutor_course_update' or request.resolver_match.url_name == 'tutor_course_delete' or request.resolver_match.url_name == 'tutor_lesson_list' or request.resolver_match.url_name == 'tutor_lesson_create' or request.resolver_match.url_name == 'tutor_lesson_update' or request.resolver_match.url_name == 'tutor_lesson_delete' %}active{% endif %}"
                                    href="{% url 'courses:tutor_course_list' %}">
                                     Manage Courses
+
+<li class="nav-item">
+
+    <a class="nav-link {% if request.resolver_match.url_name == 'tutor_availability_list' or request.resolver_match.url_name == 'tutor_availability_create' or request.resolver_match.url_name == 'tutor_availability_update' or request.resolver_match.url_name == 'tutor_availability_delete' %}active{% endif %}"
+       href="{% url 'tutoring:tutor_availability_list' %}">
+
+        <i class="bi bi-calendar-event"
+           aria-hidden="true"></i>
+
+        Availability
+
+    </a>
+
+</li>
+
+
+
                                 </a>
                             </li>
 
