@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load course_filters %}
 
 {% block title %}{{ course.title }} | EduLink{% endblock %}
 
@@ -24,7 +25,7 @@
                             {{ course.category.name }}
                         </span>
 
-                        <span class="badge bg-secondary">
+                        <span class="badge bg-{{ course.level|level_badge }}">
                             {{ course.get_level_display }}
                         </span>
                     </div>
@@ -217,11 +218,7 @@
                 <div class="card-body p-4">
 
                     <h3 class="fw-bold text-primary mb-4">
-                        {% if course.price == 0 %}
-                            Free
-                        {% else %}
-                            ${{ course.price|floatformat:2 }}
-                        {% endif %}
+                        {{ course.price|course_price }}
                     </h3>
 
                     <h5>Course Information</h5>
@@ -325,7 +322,7 @@
         <div class="mb-3">
             <div class="d-flex justify-content-between mb-2">
                 <span>Your Progress</span>
-                <strong>{{ enrollment.progress }}%</strong>
+                <strong>{{ enrollment.progress|progress_percent }}</strong>
             </div>
 
             <div class="progress">

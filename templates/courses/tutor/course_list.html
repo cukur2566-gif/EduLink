@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load course_filters %}
 
 {% block title %}My Courses | EduLink{% endblock %}
 
@@ -61,7 +62,10 @@
                     <p class="text-muted">
                         {{ course.category.name }}
                         |
-                        {{ course.get_level_display }}
+                       <span class="badge bg-{{ course.level|level_badge }}">
+                          {{ course.get_level_display }}
+                       </span>
+
                     </p>
 
                     <p>
@@ -71,7 +75,7 @@
                     <div class="d-flex justify-content-between">
 
                         <span class="fw-bold text-primary">
-                            ${{ course.price|floatformat:2 }}
+                            {{ course.price|course_price }}
                         </span>
 
                         <span class="text-muted">

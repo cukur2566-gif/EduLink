@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load course_filters %}
 
 {% block title %}
     {{ lesson.title }} | EduLink
@@ -45,7 +46,7 @@
                 </span>
 
                 <span class="text-success fw-bold">
-                    {{ progress }}%
+                    {{ progress|progress_percent }}
                 </span>
 
             </div>

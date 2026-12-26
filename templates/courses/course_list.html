@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load course_filters %}
 
 {% block title %}Explore Courses | EduLink{% endblock %}
 
@@ -158,7 +159,7 @@
                                 {{ course.category.name }}
                             </span>
 
-                            <span class="badge bg-secondary">
+                            <span class="badge bg-{{ course.level|level_badge }}">
                                 {{ course.get_level_display }}
                             </span>
 
@@ -189,11 +190,7 @@
                         <div class="d-flex justify-content-between align-items-center">
 
                             <span class="fw-bold text-primary fs-5">
-                                {% if course.price == 0 %}
-                                    Free
-                                {% else %}
-                                    ${{ course.price|floatformat:2 }}
-                                {% endif %}
+                                {{ course.price|course_price }}
                             </span>
 
                             <a href="{% url 'courses:course_detail' course.pk %}"

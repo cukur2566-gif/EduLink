@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load course_filters %}
 
 {% block title %}My Favorites | EduLink{% endblock %}
 
@@ -66,7 +67,7 @@
                                     {{ course.category.name }}
                                 </span>
 
-                                <span class="badge bg-secondary">
+                                <span class="badge bg-{{ course.level|level_badge }}">
                                     {{ course.get_level_display }}
                                 </span>
 
@@ -94,11 +95,7 @@
 
                             <h5 class="text-primary fw-bold mb-3">
 
-                                {% if course.price == 0 %}
-                                    Free
-                                {% else %}
-                                    ${{ course.price|floatformat:2 }}
-                                {% endif %}
+                                {{ course.price|course_price }}
 
                             </h5>
 
