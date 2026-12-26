@@ -1,0 +1,275 @@
+
+{% extends 'base.html' %}
+{% load course_filters %}
+
+{% block title %}
+{{ tutor.get_full_name|default:tutor.username }} | EduLink
+{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'tutoring:tutor_list' %}"
+   class="btn btn-outline-secondary mb-4">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    Back to Tutors
+</a>
+
+<div class="row g-4">
+
+    <div class="col-lg-4">
+
+        <div class="card">
+
+            <div class="card-body p-4 text-center">
+
+                {% if tutor.profile.image %}
+
+                <img src="{{ tutor.profile.image.url }}"
+                     class="profile-image mb-3"
+                     alt="{{ tutor.username }}">
+
+                {% else %}
+
+                <i class="bi bi-person-circle display-1 text-primary"
+                   aria-hidden="true"></i>
+
+                {% endif %}
+
+                <h3 class="fw-bold mt-3">
+                    {{ tutor.get_full_name|default:tutor.username }}
+                </h3>
+
+                <span class="badge bg-success mb-3">
+                    Approved Tutor
+                </span>
+
+                <p class="text-primary fw-semibold">
+                    {{ tutor.profile.specialization|default:"Tutor" }}
+                </p>
+
+                <hr>
+
+                <h4 class="text-primary">
+                    {{ tutor.profile.hourly_rate|course_price }}
+                    <small class="text-muted">/ hour</small>
+                </h4>
+
+                {% if tutor.review_count %}
+
+                <p>
+                    <i class="bi bi-star-fill text-warning"
+                       aria-hidden="true"></i>
+
+                    {{ tutor.average_rating|floatformat:1 }}/5
+
+                    ({{ tutor.review_count }} reviews)
+                </p>
+
+                {% else %}
+
+                <p class="text-muted">No reviews yet</p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-8">
+
+        <!-- Biography -->
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <h3>About the Tutor</h3>
+
+                {{ tutor.profile.bio|default:"No biography available."|linebreaks }}
+
+            </div>
+
+        </div>
+
+        <!-- Available Slots -->
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <h3 class="mb-3">
+                    <i class="bi bi-calendar-event"
+                       aria-hidden="true"></i>
+                    Available Sessions
+                </h3>
+
+                {% for slot in slots %}
+
+                <div class="border rounded p-3 mb-3">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <div>
+
+                            <strong>
+                                {{ slot.date|date:"D, d M Y" }}
+                            </strong>
+
+                            <div class="text-muted">
+                                {{ slot.start_time|time:"H:i" }}
+                                -
+                                {{ slot.end_time|time:"H:i" }}
+                            </div>
+
+                        </div>
+
+                        {% if not user.is_authenticated %}
+
+                        <a href="{% url 'accounts:login' %}"
+                           class="btn btn-outline-primary">
+                            Login to Book
+                        </a>
+
+                        {% elif user.profile.role == 'student' %}
+
+                        <button class="btn btn-primary" disabled>
+                            Booking Coming Soon
+                        </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <div class="alert alert-info mb-0">
+                    No available sessions at the moment.
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Published Courses -->
+
+        <div class="card mb-4">
+
+            <div class="card-body p-4">
+
+                <h3 class="mb-3">
+                    <i class="bi bi-book"
+                       aria-hidden="true"></i>
+                    Published Courses
+                </h3>
+
+                {% for course in courses %}
+
+                <div class="border rounded p-3 mb-3">
+
+                    <h5>{{ course.title }}</h5>
+
+                    <p class="text-muted mb-2">
+                        {{ course.category.name }}
+
+                        <span class="badge bg-{{ course.level|level_badge }}">
+                            {{ course.get_level_display }}
+                        </span>
+                    </p>
+
+                    <p>
+                        {{ course.description|truncatewords:20 }}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <strong class="text-primary">
+                            {{ course.price|course_price }}
+                        </strong>
+
+                        <a href="{% url 'courses:course_detail' course.pk %}"
+                           class="btn btn-outline-primary">
+                            View Course
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <p class="text-muted">
+                    No published courses yet.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Reviews -->
+
+        <div class="card">
+
+            <div class="card-body p-4">
+
+                <h3 class="mb-3">
+                    <i class="bi bi-star"
+                       aria-hidden="true"></i>
+                    Student Reviews
+                </h3>
+
+                {% for review in reviews %}
+
+                <div class="border-bottom pb-3 mb-3">
+
+                    <div class="d-flex justify-content-between">
+
+                        <strong>
+                            {{ review.booking.student.get_full_name|default:review.booking.student.username }}
+                        </strong>
+
+                        <span class="text-warning">
+
+                            <i class="bi bi-star-fill"
+                               aria-hidden="true"></i>
+
+                            {{ review.rating }}/5
+
+                        </span>
+
+                    </div>
+
+                    <small class="text-muted">
+                        {{ review.created_at|date:"d M Y" }}
+                    </small>
+
+                    <div class="mt-2">
+                        {{ review.comment|linebreaks }}
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <p class="text-muted mb-0">
+                    No reviews yet.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

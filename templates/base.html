@@ -73,6 +73,17 @@
                     <a class="nav-link {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' %}active{% endif %}"
                        href="{% url 'courses:course_list' %}">
                         Explore Courses
+
+<li class="nav-item">
+    <a class="nav-link {% if request.resolver_match.url_name == 'tutor_list' or request.resolver_match.url_name == 'tutor_detail' %}active{% endif %}"
+       href="{% url 'tutoring:tutor_list' %}">
+        <i class="bi bi-people" aria-hidden="true"></i>
+        Explore Tutors
+    </a>
+</li>
+
+
+
                     </a>
                 </li>
 
