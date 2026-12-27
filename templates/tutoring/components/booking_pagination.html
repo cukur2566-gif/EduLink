@@ -1,0 +1,58 @@
+
+{% if page_obj.has_other_pages %}
+
+<nav aria-label="Booking pagination" class="mt-4">
+
+    <ul class="pagination justify-content-center flex-wrap">
+
+        {% if page_obj.has_previous %}
+
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page=1&amp;status={{ selected_status|urlencode }}">
+                    First
+                </a>
+            </li>
+
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}&amp;status={{ selected_status|urlencode }}">
+                    Previous
+                </a>
+            </li>
+
+        {% endif %}
+
+        <li class="page-item active" aria-current="page">
+
+            <span class="page-link">
+                {{ page_obj.number }}
+                of
+                {{ page_obj.paginator.num_pages }}
+            </span>
+
+        </li>
+
+        {% if page_obj.has_next %}
+
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}&amp;status={{ selected_status|urlencode }}">
+                    Next
+                </a>
+            </li>
+
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.paginator.num_pages }}&amp;status={{ selected_status|urlencode }}">
+                    Last
+                </a>
+            </li>
+
+        {% endif %}
+
+    </ul>
+
+</nav>
+
+{% endif %}

@@ -1,3 +1,9 @@
+from django.views.decorators.http import require_POST
+from django.core.paginator import Paginator
+from accounts.decorators import student_required
+from .forms import BookingForm
+from .services import BookingService
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import redirect
@@ -326,3 +332,379 @@ def tutor_availability_delete(request, pk):
             'slot': slot
         }
     )
+
+
+# ==========================================
+# Student Booking Views
+# ==========================================
+
+
+@student_required
+@require_http_methods(['GET', 'POST'])
+def student_booking_create(request, slot_id):
+
+    slot = get_object_or_404(
+        AvailabilitySlot.objects.select_related(
+            'tutor',
+            'tutor__profile'
+        ),
+        pk=slot_id,
+        tutor__profile__role='tutor',
+        tutor__profile__is_approved=True
+    )
+
+    if not slot.is_available:
+        messages.error(
+            request,
+            'This session is no longer available.'
+        )
+
+        return redirect(
+            'tutoring:tutor_detail',
+            pk=slot.tutor_id
+        )
+
+    if request.method == 'POST':
+
+        form = BookingForm(request.POST)
+
+        if form.is_valid():
+
+            try:
+                booking = BookingService.create_booking(
+                    student=request.user,
+                    slot_id=slot.pk,
+                    note=form.cleaned_data['note']
+                )
+
+            except ValidationError as error:
+
+                form.add_error(None, error.messages)
+
+            else:
+
+                messages.success(
+                    request,
+                    'Booking submitted successfully. '
+                    'Waiting for tutor confirmation.'
+                )
+
+                return redirect(
+                    'tutoring:student_booking_detail',
+                    pk=booking.pk
+                )
+
+    else:
+
+        form = BookingForm()
+
+    return render(
+        request,
+        'tutoring/student/booking_form.html',
+        {
+            'form': form,
+            'slot': slot
+        }
+    )
+
+
+@student_required
+@require_GET
+def student_booking_list(request):
+
+    bookings = Booking.objects.filter(
+        student=request.user
+    ).select_related(
+        'slot',
+        'slot__tutor',
+        'slot__tutor__profile'
+    ).order_by('-created_at', '-pk')
+
+    status = request.GET.get('status', '')
+
+    if status in Booking.Status.values:
+
+        bookings = bookings.filter(status=status)
+
+    else:
+
+        status = ''
+
+    paginator = Paginator(bookings, 10)
+
+    page_obj = paginator.get_page(
+        request.GET.get('page')
+    )
+
+    return render(
+        request,
+        'tutoring/student/booking_list.html',
+        {
+            'bookings': page_obj.object_list,
+            'page_obj': page_obj,
+            'selected_status': status,
+            'status_choices': Booking.Status.choices
+        }
+    )
+
+
+@student_required
+@require_GET
+def student_booking_detail(request, pk):
+
+    booking = get_object_or_404(
+        Booking.objects.select_related(
+            'slot',
+            'slot__tutor',
+            'slot__tutor__profile'
+        ),
+        pk=pk,
+        student=request.user
+    )
+
+    can_cancel = _can_cancel_booking(booking)
+
+    return render(
+        request,
+        'tutoring/student/booking_detail.html',
+        {
+            'booking': booking,
+            'can_cancel': can_cancel,
+        }
+    )
+
+
+def _can_cancel_booking(booking):
+    return (
+        booking.status == Booking.Status.PENDING
+        or (
+            booking.status == Booking.Status.CONFIRMED
+            and booking.slot.start_datetime > timezone.now()
+        )
+    )
+
+
+
+@student_required
+@require_http_methods(['GET', 'POST'])
+def student_booking_cancel(request, pk):
+
+    booking = get_object_or_404(
+        Booking.objects.select_related(
+            'slot',
+            'slot__tutor'
+        ),
+        pk=pk,
+        student=request.user
+    )
+
+    can_cancel = _can_cancel_booking(booking)
+
+    if not can_cancel:
+
+        messages.error(
+            request,
+            'This booking cannot be cancelled.'
+        )
+
+        return redirect(
+            'tutoring:student_booking_detail',
+            pk=booking.pk
+        )
+
+    if request.method == 'POST':
+
+        try:
+
+            BookingService.change_status(
+                actor=request.user,
+                booking_id=booking.pk,
+                new_status=Booking.Status.CANCELLED
+            )
+
+        except ValidationError as error:
+
+            messages.error(
+                request,
+                ' '.join(error.messages)
+            )
+
+        else:
+
+            messages.success(
+                request,
+                'Booking cancelled successfully.'
+            )
+
+        return redirect(
+            'tutoring:student_booking_detail',
+            pk=booking.pk
+        )
+
+    return render(
+        request,
+        'tutoring/student/booking_confirm_cancel.html',
+        {
+            'booking': booking
+        }
+    )
+
+
+# ==========================================
+# Tutor Booking Management
+# ==========================================
+
+
+@approved_tutor_required
+@require_GET
+def tutor_booking_list(request):
+
+    bookings = Booking.objects.filter(
+        slot__tutor=request.user
+    ).select_related(
+        'student',
+        'student__profile',
+        'slot'
+    ).order_by('-created_at', '-pk')
+
+    status = request.GET.get('status', '')
+
+    if status in Booking.Status.values:
+        bookings = bookings.filter(status=status)
+    else:
+        status = ''
+
+    paginator = Paginator(bookings, 10)
+
+    page_obj = paginator.get_page(
+        request.GET.get('page')
+    )
+
+    return render(
+        request,
+        'tutoring/tutor/booking_list.html',
+        {
+            'bookings': page_obj.object_list,
+            'page_obj': page_obj,
+            'selected_status': status,
+            'status_choices': Booking.Status.choices
+        }
+    )
+
+
+@approved_tutor_required
+@require_GET
+def tutor_booking_detail(request, pk):
+
+    booking = get_object_or_404(
+        Booking.objects.select_related(
+            'student',
+            'student__profile',
+            'slot'
+        ),
+        pk=pk,
+        slot__tutor=request.user
+    )
+
+    now = timezone.now()
+
+    can_confirm = (
+        booking.status == Booking.Status.PENDING
+        and booking.slot.start_datetime > now
+    )
+
+    can_cancel = _can_cancel_booking(booking)
+
+    can_complete = (
+        booking.status == Booking.Status.CONFIRMED
+        and booking.slot.end_datetime <= now
+    )
+
+    return render(
+        request,
+        'tutoring/tutor/booking_detail.html',
+        {
+            'booking': booking,
+            'can_confirm': can_confirm,
+            'can_cancel': can_cancel,
+            'can_complete': can_complete
+        }
+    )
+
+
+def _tutor_booking_transition(
+    request,
+    pk,
+    new_status,
+    success_message
+):
+
+    booking = get_object_or_404(
+        Booking,
+        pk=pk,
+        slot__tutor=request.user
+    )
+
+    try:
+
+        BookingService.change_status(
+            actor=request.user,
+            booking_id=booking.pk,
+            new_status=new_status
+        )
+
+    except ValidationError as error:
+
+        messages.error(
+            request,
+            ' '.join(error.messages)
+        )
+
+    else:
+
+        messages.success(
+            request,
+            success_message
+        )
+
+    return redirect(
+        'tutoring:tutor_booking_detail',
+        pk=booking.pk
+    )
+
+
+@approved_tutor_required
+@require_POST
+def tutor_booking_confirm(request, pk):
+
+    return _tutor_booking_transition(
+        request,
+        pk,
+        Booking.Status.CONFIRMED,
+        'Booking confirmed successfully.'
+    )
+
+
+@approved_tutor_required
+@require_POST
+def tutor_booking_cancel(request, pk):
+
+    return _tutor_booking_transition(
+        request,
+        pk,
+        Booking.Status.CANCELLED,
+        'Booking cancelled successfully.'
+    )
+
+
+@approved_tutor_required
+@require_POST
+def tutor_booking_complete(request, pk):
+
+    return _tutor_booking_transition(
+        request,
+        pk,
+        Booking.Status.DONE,
+        'Session completed successfully.'
+    )
+

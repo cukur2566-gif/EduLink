@@ -134,9 +134,13 @@
 
                         {% elif user.profile.role == 'student' %}
 
-                        <button class="btn btn-primary" disabled>
-                            Booking Coming Soon
-                        </button>
+                       <a href="{% url 'tutoring:student_booking_create' slot.pk %}"
+                                class="btn btn-primary btn-sm">
+
+                       <i class="bi bi-calendar-check"></i>
+                        Book Session
+ 
+                       </a>
 
                         {% endif %}
 

@@ -1,0 +1,143 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Booking Details | EduLink{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="mx-auto" style="max-width: 850px;">
+
+        <a href="{% url 'tutoring:student_booking_list' %}"
+           class="btn btn-outline-secondary mb-3">
+            <i class="bi bi-arrow-left"></i>
+            My Bookings
+        </a>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+
+            <h1 class="h3 mb-0">
+                Booking #{{ booking.pk }}
+            </h1>
+
+            {% include 'tutoring/components/booking_status.html' %}
+
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h5 mb-4">Session Details</h2>
+
+                <dl class="row">
+
+                    <dt class="col-sm-4">Tutor</dt>
+                    <dd class="col-sm-8">
+                        {{ booking.slot.tutor.get_full_name|default:booking.slot.tutor.username }}
+                    </dd>
+
+                    <dt class="col-sm-4">Date</dt>
+                    <dd class="col-sm-8">
+                        {{ booking.slot.date|date:"D, d M Y" }}
+                    </dd>
+
+                    <dt class="col-sm-4">Session Time</dt>
+                    <dd class="col-sm-8">
+                        {{ booking.slot.start_time|time:"H:i" }}
+                        -
+                        {{ booking.slot.end_time|time:"H:i" }}
+                    </dd>
+
+                    <dt class="col-sm-4">Time Zone</dt>
+                    <dd class="col-sm-8">Asia/Gaza</dd>
+
+                    <dt class="col-sm-4">Created At</dt>
+                    <dd class="col-sm-8">
+                        {{ booking.created_at|date:"d M Y, H:i" }}
+                    </dd>
+
+                    <dt class="col-sm-4">Last Updated</dt>
+                    <dd class="col-sm-8">
+                        {{ booking.updated_at|date:"d M Y, H:i" }}
+                    </dd>
+
+                </dl>
+
+                <hr>
+
+                <h2 class="h5">Session Notes</h2>
+
+                {% if booking.note %}
+
+                    <div class="text-break">
+                        {{ booking.note|linebreaksbr }}
+                    </div>
+
+                {% else %}
+
+                    <p class="text-muted">
+                        No notes provided.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% if booking.status == 'pending' %}
+
+            <div class="alert alert-warning">
+                <i class="bi bi-hourglass-split"></i>
+                Waiting for tutor confirmation.
+            </div>
+
+        {% elif booking.status == 'confirmed' %}
+
+            <div class="alert alert-primary">
+                <i class="bi bi-check-circle"></i>
+                Your session has been confirmed.
+            </div>
+
+        {% elif booking.status == 'cancelled' %}
+
+            <div class="alert alert-secondary">
+                <i class="bi bi-x-circle"></i>
+                This booking has been cancelled.
+            </div>
+
+        {% elif booking.status == 'done' %}
+
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle-fill"></i>
+                This session has been completed.
+            </div>
+
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2">
+
+            {% if can_cancel %}
+
+                <a href="{% url 'tutoring:student_booking_cancel' booking.pk %}"
+                   class="btn btn-outline-danger">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel Booking
+                </a>
+
+            {% endif %}
+
+            <a href="{% url 'tutoring:student_booking_list' %}"
+               class="btn btn-outline-secondary">
+                Back to My Bookings
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

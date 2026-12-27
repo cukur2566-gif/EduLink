@@ -51,37 +51,43 @@
 
     </div>
 
-    <!-- My Bookings -->
-    <div class="col-12 col-md-6 col-lg-4">
+    
+<!-- My Bookings -->
+<div class="col-12 col-md-6 col-lg-4">
 
-        <div class="card h-100 shadow-sm border-0">
+    <div class="card h-100 shadow-sm border-0">
 
-            <div class="card-body d-flex flex-column">
+        <div class="card-body d-flex flex-column">
 
-                <h5 class="card-title fw-bold">
-                    My Bookings
-                </h5>
+            <h5 class="card-title fw-bold">
+                My Bookings
+            </h5>
 
-                <p class="text-muted">
-                    Private Tutoring Sessions
-                </p>
+            <h2 class="text-success fw-bold">
+                <i class="bi bi-calendar-check"></i>
+            </h2>
 
-                <p>
-                    Manage your private sessions.
-                </p>
+            <p class="text-muted">
+                Private Tutoring Sessions
+            </p>
 
-                <button class="btn btn-outline-secondary w-100 mt-auto"
-                        disabled>
+            <p>
+                Manage your private sessions.
+            </p>
 
-                    Coming Soon
+            <a href="{% url 'tutoring:student_booking_list' %}"
+               class="btn btn-primary w-100 mt-auto">
 
-                </button>
+                My Bookings
 
-            </div>
+            </a>
 
         </div>
 
     </div>
+
+</div>
+
 
     <!-- My Favorites -->
     <div class="col-12 col-md-6 col-lg-4">

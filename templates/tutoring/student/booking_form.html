@@ -1,0 +1,104 @@
+
+{% extends 'base.html' %}
+{% load course_filters %}
+
+{% block title %}Book a Session | EduLink{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="mx-auto" style="max-width: 750px;">
+
+        <a href="{% url 'tutoring:tutor_detail' slot.tutor_id %}"
+           class="btn btn-outline-secondary mb-3">
+            <i class="bi bi-arrow-left"></i>
+            Back to Tutor
+        </a>
+
+        <h1 class="h3 mb-4">Book a Private Session</h1>
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h5 mb-3">Session Information</h2>
+
+                <dl class="row mb-0">
+
+                    <dt class="col-sm-4">Tutor</dt>
+                    <dd class="col-sm-8">
+                        {{ slot.tutor.get_full_name|default:slot.tutor.username }}
+                    </dd>
+
+                    <dt class="col-sm-4">Specialization</dt>
+                    <dd class="col-sm-8">
+                        {{ slot.tutor.profile.specialization|default:"Not specified" }}
+                    </dd>
+
+                    <dt class="col-sm-4">Date</dt>
+                    <dd class="col-sm-8">
+                        {{ slot.date|date:"D, d M Y" }}
+                    </dd>
+
+                    <dt class="col-sm-4">Time</dt>
+                    <dd class="col-sm-8">
+                        {{ slot.start_time|time:"H:i" }}
+                        -
+                        {{ slot.end_time|time:"H:i" }}
+                    </dd>
+
+                    <dt class="col-sm-4">Hourly Rate</dt>
+                    <dd class="col-sm-8">
+                        {{ slot.tutor.profile.hourly_rate|course_price }}
+                    </dd>
+
+                    <dt class="col-sm-4">Time Zone</dt>
+                    <dd class="col-sm-8">Asia/Gaza</dd>
+
+                </dl>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            Your booking will remain pending until the tutor confirms it.
+        </div>
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body p-4">
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    {% include 'components/form_fields.html' with form=form %}
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-calendar-check"></i>
+                            Confirm Booking Request
+                        </button>
+
+                        <a href="{% url 'tutoring:tutor_detail' slot.tutor_id %}"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

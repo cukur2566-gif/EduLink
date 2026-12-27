@@ -1,0 +1,286 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Manage Booking | EduLink{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="mx-auto" style="max-width: 850px;">
+
+        <a href="{% url 'tutoring:tutor_booking_list' %}"
+           class="btn btn-outline-secondary mb-3">
+
+            <i class="bi bi-arrow-left"></i>
+            Manage Bookings
+
+        </a>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+
+            <h1 class="h3 mb-0">
+                Booking #{{ booking.pk }}
+            </h1>
+
+            {% include 'tutoring/components/booking_status.html' %}
+
+        </div>
+
+        <!-- Student Information -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h5 mb-3">
+                    <i class="bi bi-person"></i>
+                    Student Information
+                </h2>
+
+                <dl class="row mb-0">
+
+                    <dt class="col-sm-4">Student Name</dt>
+
+                    <dd class="col-sm-8">
+                        {{ booking.student.get_full_name|default:booking.student.username }}
+                    </dd>
+
+                    <dt class="col-sm-4">Username</dt>
+
+                    <dd class="col-sm-8">
+                        {{ booking.student.username }}
+                    </dd>
+
+                </dl>
+
+            </div>
+
+        </div>
+
+        <!-- Session Information -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h5 mb-3">
+                    <i class="bi bi-calendar-event"></i>
+                    Session Information
+                </h2>
+
+                <dl class="row">
+
+                    <dt class="col-sm-4">Date</dt>
+
+                    <dd class="col-sm-8">
+                        {{ booking.slot.date|date:"D, d M Y" }}
+                    </dd>
+
+                    <dt class="col-sm-4">Session Time</dt>
+
+                    <dd class="col-sm-8">
+                        {{ booking.slot.start_time|time:"H:i" }}
+                        -
+                        {{ booking.slot.end_time|time:"H:i" }}
+                    </dd>
+
+                    <dt class="col-sm-4">Time Zone</dt>
+
+                    <dd class="col-sm-8">
+                        Asia/Gaza
+                    </dd>
+
+                    <dt class="col-sm-4">Created At</dt>
+
+                    <dd class="col-sm-8">
+                        {{ booking.created_at|date:"d M Y, H:i" }}
+                    </dd>
+
+                    <dt class="col-sm-4">Last Updated</dt>
+
+                    <dd class="col-sm-8">
+                        {{ booking.updated_at|date:"d M Y, H:i" }}
+                    </dd>
+
+                </dl>
+
+                <hr>
+
+                <h2 class="h5">
+                    Student Notes
+                </h2>
+
+                {% if booking.note %}
+
+                    <div class="text-break">
+                        {{ booking.note|linebreaksbr }}
+                    </div>
+
+                {% else %}
+
+                    <p class="text-muted mb-0">
+                        No notes provided.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Status Information -->
+
+        {% if booking.status == 'pending' %}
+
+            <div class="alert alert-warning">
+
+                <i class="bi bi-hourglass-split"></i>
+
+                {% if can_confirm %}
+                    This booking is waiting for your confirmation.
+                {% else %}
+                    The session has already started.
+                    You can no longer confirm this booking.
+                {% endif %}
+
+            </div>
+
+        {% elif booking.status == 'confirmed' %}
+
+            <div class="alert alert-primary">
+
+                <i class="bi bi-check-circle"></i>
+
+                {% if can_complete %}
+                    The session has ended.
+                    You can mark it as completed.
+                {% else %}
+                    This booking is confirmed.
+                    You can complete it after the session ends.
+                {% endif %}
+
+            </div>
+
+        {% elif booking.status == 'cancelled' %}
+
+            <div class="alert alert-secondary">
+
+                <i class="bi bi-x-circle"></i>
+                This booking has been cancelled.
+
+            </div>
+
+        {% elif booking.status == 'done' %}
+
+            <div class="alert alert-success">
+
+                <i class="bi bi-check-circle-fill"></i>
+                This session has been completed.
+
+            </div>
+
+        {% endif %}
+
+        <!-- Booking Actions -->
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body p-4">
+
+                <h2 class="h5 mb-3">
+                    Booking Actions
+                </h2>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    {% if can_confirm %}
+
+                        <form method="post"
+                              action="{% url 'tutoring:tutor_booking_confirm' booking.pk %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-check-circle"></i>
+                                Confirm Booking
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    {% if can_cancel %}
+
+                        <form method="post"
+                              action="{% url 'tutoring:tutor_booking_cancel' booking.pk %}"
+                              onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                {% if booking.status == 'pending' %}
+                                    Reject Booking
+                                {% else %}
+                                    Cancel Booking
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    {% if can_complete %}
+
+                        <form method="post"
+                              action="{% url 'tutoring:tutor_booking_complete' booking.pk %}"
+                              onsubmit="return confirm('Mark this session as completed?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-success">
+
+                                <i class="bi bi-check-circle-fill"></i>
+                                Complete Session
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <a href="{% url 'tutoring:tutor_booking_list' %}"
+                       class="btn btn-outline-secondary">
+
+                        Back to Bookings
+
+                    </a>
+
+                </div>
+
+                {% if not can_confirm and not can_cancel and not can_complete %}
+
+                    <p class="text-muted mt-3 mb-0">
+                        No status changes are currently available.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -120,6 +120,18 @@
                                 <a class="nav-link {% if request.resolver_match.url_name == 'favorite_list' %}active{% endif %}"
                                    href="{% url 'courses:favorite_list' %}">
                                     My Favorites
+<li class="nav-item">
+
+    <a class="nav-link {% if request.resolver_match.url_name == 'student_booking_list' or request.resolver_match.url_name == 'student_booking_detail' or request.resolver_match.url_name == 'student_booking_create' or request.resolver_match.url_name == 'student_booking_cancel' %}active{% endif %}"
+       href="{% url 'tutoring:student_booking_list' %}">
+
+        <i class="bi bi-calendar-check"></i>
+        My Bookings
+
+    </a>
+
+</li>
+
                                 </a>
                             </li>
 
@@ -139,6 +151,18 @@
            aria-hidden="true"></i>
 
         Availability
+
+<li class="nav-item">
+
+    <a class="nav-link {% if request.resolver_match.url_name == 'tutor_booking_list' or request.resolver_match.url_name == 'tutor_booking_detail' %}active{% endif %}"
+       href="{% url 'tutoring:tutor_booking_list' %}">
+
+        <i class="bi bi-calendar-check"></i>
+        Bookings
+
+    </a>
+
+</li>
 
     </a>
 

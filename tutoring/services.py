@@ -10,8 +10,7 @@ from django.utils import timezone
 
 from accounts.models import Profile
 
-from .models import AvailabilitySlot
-
+from .models import AvailabilitySlot, Booking
 
 User = get_user_model()
 
@@ -141,3 +140,221 @@ class AvailabilityService:
         cls._validate_modification(slot)
 
         slot.delete()
+
+
+# ==========================================
+# Booking Service
+# ==========================================
+
+
+class BookingService:
+
+    MAX_NOTE_LENGTH = 1000
+
+    @staticmethod
+    def _validate_student(student):
+
+        if not student.is_authenticated:
+            raise PermissionDenied(
+                'Authentication is required.'
+            )
+
+        if not Profile.objects.filter(
+            user=student,
+            role=Profile.Role.STUDENT
+        ).exists():
+            raise PermissionDenied(
+                'Only students can create bookings.'
+            )
+
+    @classmethod
+    @transaction.atomic
+    def create_booking(cls, *, student, slot_id, note=''):
+
+        cls._validate_student(student)
+
+        note = (note or '').strip()
+
+        if len(note) > cls.MAX_NOTE_LENGTH:
+            raise ValidationError(
+                'Notes cannot exceed 1000 characters.'
+            )
+
+        slot = get_object_or_404(
+            AvailabilitySlot,
+            pk=slot_id
+        )
+
+        # Use the same lock order as AvailabilityService.
+        tutor = User.objects.select_for_update().get(
+            pk=slot.tutor_id
+        )
+
+        profile = Profile.objects.select_for_update().filter(
+            user=tutor
+        ).first()
+
+        if (
+            not profile
+            or profile.role != Profile.Role.TUTOR
+            or not profile.is_approved
+        ):
+            raise ValidationError(
+                'This tutor is not approved.'
+            )
+
+        slot = get_object_or_404(
+            AvailabilitySlot.objects.select_for_update(),
+            pk=slot_id,
+            tutor=tutor
+        )
+
+        if slot.start_datetime <= timezone.now():
+            raise ValidationError(
+                'Cannot book a session that has started.'
+            )
+
+        if not slot.is_available:
+            raise ValidationError(
+                'This slot is already booked.'
+            )
+
+        booking = Booking(
+            student=student,
+            slot=slot,
+            note=note,
+            status=Booking.Status.PENDING
+        )
+
+        booking.full_clean()
+        booking.save()
+
+        return booking
+
+    @classmethod
+    @transaction.atomic
+    def change_status(cls, *, actor, booking_id, new_status):
+
+        if not actor.is_authenticated:
+            raise PermissionDenied(
+                'Authentication is required.'
+            )
+
+        booking = get_object_or_404(
+            Booking.objects.select_related('slot'),
+            pk=booking_id
+        )
+
+        # Lock tutor, profile, slot and booking in order.
+        tutor = User.objects.select_for_update().get(
+            pk=booking.slot.tutor_id
+        )
+
+        tutor_profile = Profile.objects.select_for_update().filter(
+            user=tutor
+        ).first()
+
+        slot = get_object_or_404(
+            AvailabilitySlot.objects.select_for_update(),
+            pk=booking.slot_id,
+            tutor=tutor
+        )
+
+        booking = get_object_or_404(
+            Booking.objects.select_for_update(),
+            pk=booking_id,
+            slot=slot
+        )
+
+        actor_profile = Profile.objects.filter(
+            user=actor
+        ).first()
+
+        is_student = (
+            actor_profile is not None
+            and actor_profile.role == Profile.Role.STUDENT
+            and booking.student_id == actor.pk
+        )
+
+        is_tutor = (
+            tutor_profile is not None
+            and tutor_profile.role == Profile.Role.TUTOR
+            and tutor_profile.is_approved
+            and tutor.pk == actor.pk
+        )
+
+        if not is_student and not is_tutor:
+            raise PermissionDenied(
+                'You cannot manage this booking.'
+            )
+
+        current_status = booking.status
+        now = timezone.now()
+
+        if new_status == Booking.Status.CONFIRMED:
+
+            if not is_tutor:
+                raise PermissionDenied(
+                    'Only the tutor can confirm bookings.'
+                )
+
+            if current_status != Booking.Status.PENDING:
+                raise ValidationError(
+                    'Only pending bookings can be confirmed.'
+                )
+
+            if slot.start_datetime <= now:
+                raise ValidationError(
+                    'Cannot confirm a session that has started.'
+                )
+
+        elif new_status == Booking.Status.CANCELLED:
+
+            if current_status not in [
+                Booking.Status.PENDING,
+                Booking.Status.CONFIRMED
+            ]:
+                raise ValidationError(
+                    'This booking cannot be cancelled.'
+                )
+
+            if (
+                current_status == Booking.Status.CONFIRMED
+                and slot.start_datetime <= now
+            ):
+                raise ValidationError(
+                    'Confirmed sessions cannot be cancelled '
+                    'after their start time.'
+                )
+
+        elif new_status == Booking.Status.DONE:
+
+            if not is_tutor:
+                raise PermissionDenied(
+                    'Only the tutor can complete bookings.'
+                )
+
+            if current_status != Booking.Status.CONFIRMED:
+                raise ValidationError(
+                    'Only confirmed bookings can be completed.'
+                )
+
+            if slot.end_datetime > now:
+                raise ValidationError(
+                    'The session has not ended yet.'
+                )
+
+        else:
+            raise ValidationError(
+                'Invalid booking status.'
+            )
+
+        booking.status = new_status
+
+        booking.full_clean()
+
+        booking.save(
+            update_fields=['status', 'updated_at']
+        )
+
+        return booking
