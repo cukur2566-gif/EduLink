@@ -70,6 +70,12 @@ urlpatterns = [
         name='student_booking_cancel'
     ),
 
+    path(
+         'student/bookings/<int:pk>/review/',
+          views.student_review_create,
+          name='student_review_create',
+    ),
+
     # Tutor Booking Management
     path(
         'bookings/',

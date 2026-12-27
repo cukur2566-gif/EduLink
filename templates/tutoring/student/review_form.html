@@ -1,0 +1,172 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Your Session | EduLink{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm mx-auto"
+         style="max-width: 700px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="mb-2">
+                <i class="bi bi-star-fill text-warning"></i>
+                Review Your Session
+            </h2>
+
+            <p class="text-muted">
+                Share your experience with your tutor.
+            </p>
+
+            <div class="bg-light rounded p-3 mb-4">
+
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-2">
+
+                    <h5 class="mb-0">
+                        Session Information
+                    </h5>
+
+                    <span class="badge bg-success">
+                        Completed
+                    </span>
+
+                </div>
+
+                <hr>
+
+                <p class="mb-2">
+                    <strong>Tutor:</strong>
+                    {{ booking.slot.tutor.get_full_name|default:booking.slot.tutor.username }}
+                </p>
+
+                <p class="mb-2">
+                    <strong>Date:</strong>
+                    {{ booking.slot.date|date:"d M Y" }}
+                </p>
+
+                <p class="mb-0">
+                    <strong>Time:</strong>
+                    {{ booking.slot.start_time|time:"H:i" }}
+                    -
+                    {{ booking.slot.end_time|time:"H:i" }}
+                </p>
+
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <fieldset class="mb-4">
+
+                    <legend class="fs-6 fw-semibold">
+                        Session Rating
+                        <span class="text-danger">*</span>
+                    </legend>
+
+                    <div class="review-rating-options">
+
+                        {% for radio in form.rating %}
+
+                            <div class="review-rating-option">
+
+                                {{ radio.tag }}
+
+                                <label for="{{ radio.id_for_label }}"
+                                       class="review-rating-label">
+
+                                    <span class="review-stars"
+                                          aria-hidden="true">
+
+                                        {% for star in "12345" %}
+                                            {% if forloop.counter <= radio.data.value %}
+                                                <i class="bi bi-star-fill text-warning"></i>
+                                            {% else %}
+                                                <i class="bi bi-star text-secondary"></i>
+                                            {% endif %}
+                                        {% endfor %}
+
+                                    </span>
+
+                                    <span>
+                                        {{ radio.choice_label }}
+                                    </span>
+
+                                </label>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% for error in form.rating.errors %}
+                        <div class="text-danger small mt-2">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </fieldset>
+
+                <div class="mb-4">
+
+                    <label for="{{ form.comment.id_for_label }}"
+                           class="form-label fw-semibold">
+                        {{ form.comment.label }}
+                    </label>
+
+                    {{ form.comment }}
+
+                    <div class="form-text">
+                        Maximum 1000 characters.
+                    </div>
+
+                    {% for error in form.comment.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    You can submit only one review per completed
+                    session. Reviews cannot be edited after submission.
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-star-fill"></i>
+                        Submit Review
+
+                    </button>
+
+                    <a href="{% url 'tutoring:student_booking_detail' booking.pk %}"
+                       class="btn btn-outline-secondary">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

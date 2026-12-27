@@ -10,8 +10,7 @@ from django.utils import timezone
 
 from accounts.models import Profile
 
-from .models import AvailabilitySlot, Booking
-
+from .models import AvailabilitySlot, Booking, Review
 User = get_user_model()
 
 
@@ -358,3 +357,88 @@ class BookingService:
         )
 
         return booking
+
+
+class ReviewService:
+
+    MAX_COMMENT_LENGTH = 1000
+
+    @staticmethod
+    def _validate_student(student):
+
+        if not student.is_authenticated:
+            raise PermissionDenied(
+                "Authentication is required."
+            )
+
+        if not Profile.objects.filter(
+            user=student,
+            role=Profile.Role.STUDENT,
+        ).exists():
+            raise PermissionDenied(
+                "Only students can create reviews."
+            )
+
+    @classmethod
+    @transaction.atomic
+    def create_review(
+        cls,
+        *,
+        student,
+        booking_id,
+        rating,
+        comment="",
+    ):
+
+        # 1. Validate student permissions
+        cls._validate_student(student)
+
+        # 2. Validate rating
+        if (
+            type(rating) is not int
+            or not 1 <= rating <= 5
+        ):
+            raise ValidationError(
+                "Rating must be an integer between 1 and 5."
+            )
+
+        # 3. Validate comment
+        comment = (comment or "").strip()
+
+        if len(comment) > cls.MAX_COMMENT_LENGTH:
+            raise ValidationError(
+                "Comment cannot exceed 1000 characters."
+            )
+
+        # 4. Lock the student's booking
+        booking = get_object_or_404(
+            Booking.objects.select_for_update(),
+            pk=booking_id,
+            student=student,
+        )
+
+        # 5. Require completed booking
+        if booking.status != Booking.Status.DONE:
+            raise ValidationError(
+                "Only completed bookings can be reviewed."
+            )
+
+        # 6. Prevent duplicate reviews
+        if Review.objects.filter(
+            booking=booking
+        ).exists():
+            raise ValidationError(
+                "This booking has already been reviewed."
+            )
+
+        # 7. Create review
+        review = Review(
+            booking=booking,
+            rating=rating,
+            comment=comment,
+        )
+
+        review.full_clean()
+        review.save()
+
+        return review

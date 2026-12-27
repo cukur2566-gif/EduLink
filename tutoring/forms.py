@@ -1,8 +1,7 @@
 
 from django import forms
 
-from .models import AvailabilitySlot, Booking
-
+from .models import AvailabilitySlot, Booking, Review
 
 class AvailabilitySlotForm(forms.ModelForm):
 
@@ -88,3 +87,55 @@ class BookingForm(forms.ModelForm):
 
         return note
 
+
+class ReviewForm(forms.ModelForm):
+
+    rating = forms.TypedChoiceField(
+        choices=[
+            (1, "1 - Poor"),
+            (2, "2 - Fair"),
+            (3, "3 - Good"),
+            (4, "4 - Very Good"),
+            (5, "5 - Excellent"),
+        ],
+        coerce=int,
+        widget=forms.RadioSelect,
+        label="Session Rating",
+    )
+
+    class Meta:
+        model = Review
+
+        fields = [
+            "rating",
+            "comment",
+        ]
+
+        widgets = {
+            "comment": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 4,
+                    "maxlength": 1000,
+                    "placeholder": (
+                        "Share your experience with this tutor..."
+                    ),
+                }
+            ),
+        }
+
+        labels = {
+            "comment": "Comment (Optional)",
+        }
+
+    def clean_comment(self):
+        comment = self.cleaned_data.get(
+            "comment", ""
+        ).strip()
+
+        if len(comment) > 1000:
+            raise forms.ValidationError(
+                "Comment cannot exceed 1000 characters."
+            )
+
+        return comment

@@ -25,6 +25,105 @@
 
         </div>
 
+
+{% if booking.status == "done" %}
+
+    <div class="card border-0 shadow-sm mt-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="mb-3">
+                <i class="bi bi-star-fill text-warning"></i>
+                Session Review
+            </h5>
+
+            {% if review %}
+
+                <div class="d-flex align-items-center
+                            flex-wrap gap-3 mb-3">
+
+                    <div class="review-stars"
+                         aria-hidden="true">
+
+                        {% for star in "12345" %}
+
+                            {% if forloop.counter <= review.rating %}
+
+                                <i class="bi bi-star-fill text-warning"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-star text-secondary"></i>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                    <span class="fw-semibold">
+                        {{ review.rating }}/5
+                    </span>
+
+                    <span class="badge bg-success">
+                        Reviewed
+                    </span>
+
+                </div>
+
+                {% if review.comment %}
+
+                    <div class="bg-light rounded p-3 mb-3">
+
+                        {{ review.comment|linebreaksbr }}
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-muted">
+                        No written comment.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                {% endif %}
+
+                <small class="text-muted">
+
+                    <i class="bi bi-calendar3"></i>
+
+                    Reviewed on
+                    {{ review.created_at|date:"d M Y" }}
+
+                </small>
+
+            {% elif can_review %}
+
+                <p class="text-muted">
+
+                    Your session has been completed.
+                    Share your experience and rate your tutor.
+
+                </p>
+
+                <a href="{% url 'tutoring:student_review_create' booking.pk %}"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-star"></i>
+                    Write a Review
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+{% endif %}
+
+
         <div class="card border-0 shadow-sm mb-4">
 
             <div class="card-body p-4">

@@ -1,3 +1,5 @@
+from .forms import ReviewForm
+from .services import ReviewService
 from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
 from accounts.decorators import student_required
@@ -448,29 +450,40 @@ def student_booking_list(request):
     )
 
 
+
 @student_required
 @require_GET
 def student_booking_detail(request, pk):
 
     booking = get_object_or_404(
         Booking.objects.select_related(
-            'slot',
-            'slot__tutor',
-            'slot__tutor__profile'
+            "slot",
+            "slot__tutor",
+            "slot__tutor__profile",
+            "review",
         ),
         pk=pk,
-        student=request.user
+        student=request.user,
     )
 
     can_cancel = _can_cancel_booking(booking)
 
+    review = getattr(booking, "review", None)
+
+    can_review = (
+        booking.status == Booking.Status.DONE
+        and review is None
+    )
+
     return render(
         request,
-        'tutoring/student/booking_detail.html',
+        "tutoring/student/booking_detail.html",
         {
-            'booking': booking,
-            'can_cancel': can_cancel,
-        }
+            "booking": booking,
+            "can_cancel": can_cancel,
+            "can_review": can_review,
+            "review": review,
+        },
     )
 
 
@@ -708,3 +721,83 @@ def tutor_booking_complete(request, pk):
         'Session completed successfully.'
     )
 
+
+@student_required
+@require_http_methods(["GET", "POST"])
+def student_review_create(request, pk):
+
+    booking = get_object_or_404(
+        Booking.objects.select_related(
+            "slot",
+            "slot__tutor",
+            "slot__tutor__profile",
+        ),
+        pk=pk,
+        student=request.user,
+    )
+
+    # Only completed bookings can be reviewed
+    if booking.status != Booking.Status.DONE:
+
+        messages.error(
+            request,
+            "Only completed bookings can be reviewed.",
+        )
+
+        return redirect(
+            "tutoring:student_booking_detail",
+            pk=booking.pk,
+        )
+
+    # Prevent duplicate reviews
+    if Review.objects.filter(booking=booking).exists():
+
+        messages.error(
+            request,
+            "This booking has already been reviewed.",
+        )
+
+        return redirect(
+            "tutoring:student_booking_detail",
+            pk=booking.pk,
+        )
+
+    if request.method == "POST":
+
+        form = ReviewForm(request.POST)
+
+        if form.is_valid():
+
+            try:
+                ReviewService.create_review(
+                    student=request.user,
+                    booking_id=booking.pk,
+                    rating=form.cleaned_data["rating"],
+                    comment=form.cleaned_data["comment"],
+                )
+
+            except ValidationError as error:
+                form.add_error(None, error.messages)
+
+            else:
+                messages.success(
+                    request,
+                    "Your review has been submitted successfully.",
+                )
+
+                return redirect(
+                    "tutoring:student_booking_detail",
+                    pk=booking.pk,
+                )
+
+    else:
+        form = ReviewForm()
+
+    return render(
+        request,
+        "tutoring/student/review_form.html",
+        {
+            "form": form,
+            "booking": booking,
+        },
+    )
