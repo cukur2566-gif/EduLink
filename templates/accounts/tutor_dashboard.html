@@ -5,22 +5,36 @@
 
 {% block content %}
 
-<h2 class="fw-bold">
-    Welcome, {{ user.first_name|default:user.username }}
-</h2>
+<!-- Dashboard Header -->
+<div class="mb-4">
 
-<p class="text-muted mb-4">
-    Tutor Dashboard
-</p>
+    <h1 class="h2 fw-bold">
+        Welcome, {{ user.first_name|default:user.username }}
+    </h1>
+
+    <p class="text-muted mb-0">
+        Tutor Dashboard
+    </p>
+
+</div>
 
 {% if profile.is_approved %}
 
-<div class="alert alert-success">
-    <i class="bi bi-check-circle"></i>
+<div class="alert alert-success mb-4">
+
+    <i class="bi bi-check-circle"
+       aria-hidden="true"></i>
+
     Your tutor account is approved.
+
 </div>
 
-<div class="row g-4">
+<!-- Management Overview -->
+<h2 class="h5 fw-bold mb-3">
+    Management Overview
+</h2>
+
+<div class="row g-4 mb-5">
 
     <!-- My Courses -->
     <div class="col-12 col-md-6 col-lg-4">
@@ -29,16 +43,19 @@
 
             <div class="card-body d-flex flex-column">
 
-                <h5 class="card-title fw-bold">
-                    My Courses
-                </h5>
+                <i class="bi bi-book text-primary fs-3 mb-2"
+                   aria-hidden="true"></i>
 
-                <h2 class="text-primary fw-bold">
-                    <i class="bi bi-book" aria-hidden="true"></i>
-                </h2>
+                <h3 class="h5 fw-bold">
+                    My Courses
+                </h3>
+
+                <div class="display-6 fw-bold text-primary">
+                    {{ total_courses_count }}
+                </div>
 
                 <p class="text-muted">
-                    Course Management
+                    Total Courses
                 </p>
 
                 <p>
@@ -47,9 +64,7 @@
 
                 <a href="{% url 'courses:tutor_course_list' %}"
                    class="btn btn-primary w-100 mt-auto">
-
                     Manage Courses
-
                 </a>
 
             </div>
@@ -65,13 +80,16 @@
 
             <div class="card-body d-flex flex-column">
 
-                <h5 class="card-title fw-bold">
-                    Availability
-                </h5>
+                <i class="bi bi-calendar-event text-success fs-3 mb-2"
+                   aria-hidden="true"></i>
 
-                <h2 class="text-success fw-bold">
-                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
-                </h2>
+                <h3 class="h5 fw-bold">
+                    Availability
+                </h3>
+
+                <div class="display-6 fw-bold text-success">
+                    {{ available_slots_count }}
+                </div>
 
                 <p class="text-muted">
                     Available Sessions
@@ -83,9 +101,7 @@
 
                 <a href="{% url 'tutoring:tutor_availability_list' %}"
                    class="btn btn-primary w-100 mt-auto">
-
                     Manage Availability
-
                 </a>
 
             </div>
@@ -101,16 +117,19 @@
 
             <div class="card-body d-flex flex-column">
 
-                <h5 class="card-title fw-bold">
-                    Bookings
-                </h5>
+                <i class="bi bi-calendar-check text-primary fs-3 mb-2"
+                   aria-hidden="true"></i>
 
-                <h2 class="text-warning fw-bold">
-                    <i class="bi bi-calendar-check" aria-hidden="true"></i>
-                </h2>
+                <h3 class="h5 fw-bold">
+                    Bookings
+                </h3>
+
+                <div class="display-6 fw-bold text-primary">
+                    {{ total_bookings_count }}
+                </div>
 
                 <p class="text-muted">
-                    Private Tutoring Sessions
+                    Total Bookings
                 </p>
 
                 <p>
@@ -119,9 +138,7 @@
 
                 <a href="{% url 'tutoring:tutor_booking_list' %}"
                    class="btn btn-primary w-100 mt-auto">
-
                     Manage Bookings
-
                 </a>
 
             </div>
@@ -132,17 +149,379 @@
 
 </div>
 
+<!-- Course Statistics -->
+<h2 class="h5 fw-bold mb-3">
+    Course Statistics
+</h2>
+
+<div class="row g-3 mb-5">
+
+    <!-- Published Courses -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-globe text-success fs-4"
+                   aria-hidden="true"></i>
+
+                <div class="fs-2 fw-bold mt-2">
+                    {{ published_courses_count }}
+                </div>
+
+                <h3 class="h6 text-muted mb-0">
+                    Published Courses
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Draft Courses -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-file-earmark-text text-secondary fs-4"
+                   aria-hidden="true"></i>
+
+                <div class="fs-2 fw-bold mt-2">
+                    {{ draft_courses_count }}
+                </div>
+
+                <h3 class="h6 text-muted mb-0">
+                    Draft Courses
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Total Enrollments -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-mortarboard text-primary fs-4"
+                   aria-hidden="true"></i>
+
+                <div class="fs-2 fw-bold mt-2">
+                    {{ total_enrollments_count }}
+                </div>
+
+                <h3 class="h6 text-muted mb-0">
+                    Total Enrollments
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Unique Students -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-people text-primary fs-4"
+                   aria-hidden="true"></i>
+
+                <div class="fs-2 fw-bold mt-2">
+                    {{ unique_students_count }}
+                </div>
+
+                <h3 class="h6 text-muted mb-0">
+                    Unique Students
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Booking Overview -->
+<h2 class="h5 fw-bold mb-3">
+    Booking Overview
+</h2>
+
+<div class="row g-3 mb-5">
+
+    <!-- Pending -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-hourglass-split text-warning fs-4"
+                   aria-hidden="true"></i>
+
+                <div class="fs-2 fw-bold mt-2">
+                    {{ pending_bookings_count }}
+                </div>
+
+                <h3 class="h6 text-muted">
+                    Pending Bookings
+                </h3>
+
+                <a href="{% url 'tutoring:tutor_booking_list' %}?status=pending"
+                   class="small text-decoration-none">
+                    View Pending
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Confirmed -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-calendar-check text-primary fs-4"
+                   aria-hidden="true"></i>
+
+                <div class="fs-2 fw-bold mt-2">
+                    {{ confirmed_bookings_count }}
+                </div>
+
+                <h3 class="h6 text-muted">
+                    Confirmed Bookings
+                </h3>
+
+                <a href="{% url 'tutoring:tutor_booking_list' %}?status=confirmed"
+                   class="small text-decoration-none">
+                    View Confirmed
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Completed -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-check-circle text-success fs-4"
+                   aria-hidden="true"></i>
+
+                <div class="fs-2 fw-bold mt-2">
+                    {{ completed_sessions_count }}
+                </div>
+
+                <h3 class="h6 text-muted">
+                    Completed Sessions
+                </h3>
+
+                <a href="{% url 'tutoring:tutor_booking_list' %}?status=done"
+                   class="small text-decoration-none">
+                    View Completed
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Cancelled -->
+    <div class="col-6 col-lg-3">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-x-circle text-danger fs-4"
+                   aria-hidden="true"></i>
+
+                <div class="fs-2 fw-bold mt-2">
+                    {{ cancelled_bookings_count }}
+                </div>
+
+                <h3 class="h6 text-muted">
+                    Cancelled Bookings
+                </h3>
+
+                <a href="{% url 'tutoring:tutor_booking_list' %}?status=cancelled"
+                   class="small text-decoration-none">
+                    View Cancelled
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Reviews and Ratings -->
+<h2 class="h5 fw-bold mb-3">
+    Reviews &amp; Ratings
+</h2>
+
+<div class="row g-3 mb-5">
+
+    <!-- Average Rating -->
+    <div class="col-12 col-md-6">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-star-fill text-warning fs-4"
+                   aria-hidden="true"></i>
+
+                {% if average_rating is not None %}
+
+                    <div class="display-6 fw-bold mt-2">
+                        {{ average_rating|floatformat:1 }}
+                        <span class="fs-5 text-muted">/ 5</span>
+                    </div>
+
+                    <h3 class="h6">
+                        Average Rating
+                    </h3>
+
+                    <p class="text-muted mb-0">
+                        Based on feedback from completed sessions.
+                    </p>
+
+                {% else %}
+
+                    <h3 class="h5 fw-bold mt-3">
+                        Not Rated Yet
+                    </h3>
+
+                    <p class="text-muted mb-0">
+                        Your average rating will appear after
+                        receiving your first review.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Total Reviews -->
+    <div class="col-12 col-md-6">
+
+        <div class="card h-100 border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <i class="bi bi-chat-square-text text-primary fs-4"
+                   aria-hidden="true"></i>
+
+                <div class="display-6 fw-bold mt-2">
+                    {{ reviews_count }}
+                </div>
+
+                <h3 class="h6">
+                    Total Reviews
+                </h3>
+
+                <p class="text-muted">
+                    View feedback submitted by your students.
+                </p>
+
+                <a href="{% url 'tutoring:tutor_detail' pk=user.pk %}"
+                   class="btn btn-outline-primary btn-sm">
+                    View Public Profile
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Quick Actions -->
+<h2 class="h5 fw-bold mb-3">
+    Quick Actions
+</h2>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+
+    <a href="{% url 'courses:tutor_course_create' %}"
+       class="btn btn-primary">
+
+        <i class="bi bi-plus-circle"
+           aria-hidden="true"></i>
+
+        Create Course
+
+    </a>
+
+    <a href="{% url 'tutoring:tutor_availability_create' %}"
+       class="btn btn-outline-primary">
+
+        <i class="bi bi-calendar-plus"
+           aria-hidden="true"></i>
+
+        Add Availability
+
+    </a>
+
+    <a href="{% url 'accounts:profile_edit' %}"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-person-gear"
+           aria-hidden="true"></i>
+
+        Edit Profile
+
+    </a>
+
+</div>
+
 {% else %}
 
+<!-- Unapproved Tutor -->
 <div class="alert alert-warning">
 
-    <h5>
-        <i class="bi bi-hourglass-split"></i>
-        Awaiting Approval
-    </h5>
+    <h2 class="h5 fw-bold">
 
-    Your account is awaiting administrator approval.
-    You can complete your profile while waiting.
+        <i class="bi bi-hourglass-split"
+           aria-hidden="true"></i>
+
+        Awaiting Approval
+
+    </h2>
+
+    <p class="mb-0">
+        Your account is awaiting administrator approval.
+        You can complete your profile while waiting.
+    </p>
 
 </div>
 

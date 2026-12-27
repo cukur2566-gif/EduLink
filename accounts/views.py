@@ -1,5 +1,4 @@
-from courses.models import Enrollment
-from courses.favorites import FavoritesService
+from .services import DashboardService
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -104,28 +103,53 @@ def logout_view(request):
 
 
 
+
 @login_required
 def dashboard_view(request):
+
     if request.user.is_superuser:
         return redirect('admin:index')
 
     profile = getattr(request.user, 'profile', None)
 
-    if not profile:
-        raise PermissionDenied('User profile is required.')
+    if profile is None:
+        raise PermissionDenied(
+            'User profile is required.'
+        )
 
-    if profile.role == 'student':
-        enrolled_courses_count = Enrollment.objects.filter(student=request.user).count()
-        favorites_count = FavoritesService.count(request)
+    if profile.role == Profile.Role.STUDENT:
 
-        return render(request, 'accounts/student_dashboard.html', {
-            'profile': profile,
-            'enrolled_courses_count': enrolled_courses_count,
-            'favorites_count': favorites_count,
-        })
+        statistics = DashboardService.student_statistics(
+            request
+        )
 
-    if profile.role == 'tutor':
-        return render(request, 'accounts/tutor_dashboard.html', {'profile': profile})
+        return render(
+            request,
+            'accounts/student_dashboard.html',
+            {
+                'profile': profile,
+                **statistics
+            }
+        )
+
+    if profile.role == Profile.Role.TUTOR:
+
+        context = {
+            'profile': profile
+        }
+
+        if profile.is_approved:
+            context.update(
+                DashboardService.tutor_statistics(
+                    request.user
+                )
+            )
+
+        return render(
+            request,
+            'accounts/tutor_dashboard.html',
+            context
+        )
 
     raise PermissionDenied('Invalid user role.')
 
