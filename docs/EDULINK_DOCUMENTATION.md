@@ -1,125 +1,84 @@
-# EduLink — Project Documentation
+# EduLink — توثيق المشروع
 
-**Advanced Web Programming · Django**  
-Faculty of Information Technology — The Islamic University  
-Academic Year 2026–2027
+**برمجة الويب المتقدمة · Django**  
+كلية تكنولوجيا المعلومات — الجامعة الإسلامية  
+العام الدراسي 2026–2027
 
-| Field | Value |
+| الحقل | القيمة |
 | --- | --- |
-| Student name | Abdullah Elkurd |
-| University ID | 120231200 |
-| Website link | Pending PythonAnywhere deployment (`https://<username>.pythonanywhere.com`) |
-| GitHub code link | Pending publication (`https://github.com/<username>/EduLink`) |
-| Submission deadline | January 5, 2027 |
+| اسم الطالب | عبدالله الكرد (Abdullah Elkurd) |
+| الرقم الجامعي | 120231200 |
+| رابط الموقع | بانتظار النشر على PythonAnywhere (`https://<username>.pythonanywhere.com`) |
+| رابط كود GitHub | بانتظار الرفع (`https://github.com/<username>/EduLink`) |
+| موعد التسليم النهائي | 5 يناير 2027 |
 
-## 1. Project Idea
+## 1. فكرة المشروع
 
-EduLink is an integrated electronic educational platform that brings together two
-learning modes in one Django web application backed by a relational database:
+EduLink منصة تعليمية إلكترونية متكاملة تجمع نمطي تعلّم في تطبيق ويب واحد مبني بـ Django وقاعدة بيانات علائقية:
 
-1. **Self-paced recorded courses** — students browse published courses with search,
-   category filtering and pagination, enroll once, study lessons in order, mark
-   completed lessons and follow a programmatically calculated progress bar
-   `(completed lessons ÷ total lessons) × 100`.
-2. **Live private tutoring sessions** — students browse approved tutors and their
-   reviews, book a published future availability slot, follow the booking lifecycle
-   (`pending → confirmed → done`, with `cancelled` allowed under defined conditions),
-   chat with the tutor about the booking, and leave one review after completion.
+1. **الدورات المسجّلة ذاتية التعلّم** — يتصفّح الطالب الدورات المنشورة مع البحث والتصفية حسب الفئة والترقيم الصفحي، ويسجّل مرة واحدة، ويدرس الدروس بالترتيب، ويحدّد الدروس المكتملة، ويتابع شريط تقدّم يُحسب برمجياً: `(الدروس المكتملة ÷ إجمالي الدروس) × 100`.
+2. **الحصص الخصوصية المباشرة** — يتصفّح الطالب المدرّسين المعتمدين وتقييماتهم، ويحجز موعداً متاحاً في المستقبل، ويتابع دورة حياة الحجز (`pending → confirmed → done`، مع إمكانية `cancelled` وفق شروط محدّدة)، ويتحادث مع المدرّس بخصوص الحجز، ويترك تقييماً واحداً بعد الإكمال.
 
-The two modes are integrated: a student who struggles with a course lesson can book
-a private session with the tutor for an explanation, while tutors expand their
-reach by publishing courses and converting course students into live sessions.
+النمطان متكاملان: إذا واجه الطالب صعوبة في درس ضمن دورة، يمكنه حجز حصة خصوصية مع المدرّس لشرحه، كما يوسّع المدرّسون نطاقهم بنشر الدورات وتحويل طلابها إلى حصص مباشرة.
 
-## 2. Roles and Permissions
+## 2. الأدوار والصلاحيات
 
-| Role | Capabilities |
+| الدور | الصلاحيات |
 | --- | --- |
-| Visitor | Browse published courses and approved tutors; register and log in. Redirected to login when attempting student or tutor actions. |
-| Student | Enroll in courses, view lessons and progress, save favorites in the session, browse approved tutors, book/cancel sessions, chat, receive notifications, and review completed bookings. |
-| Tutor | Created unapproved; after admin approval: manage own courses and lessons, publish courses, manage own availability, confirm/reject/complete bookings, chat, receive notifications, and view dashboard statistics and charts. |
-| Administrator | Approve tutors via a custom admin action, manage categories, and review all courses, enrollments, slots, bookings, reviews, notifications and chat messages from the customized Django admin panel. |
+| الزائر | تصفّح الدورات المنشورة والمدرّسين المعتمدين، إنشاء حساب وتسجيل الدخول، ويُحوّل إلى صفحة الدخول عند محاولة تنفيذ إجراءات الطالب أو المدرّس. |
+| الطالب | التسجيل في الدورات، عرض الدروس والتقدّم، حفظ المفضلة في الجلسة، تصفّح المدرّسين المعتمدين، حجز الحصص أو إلغاؤها، المحادثة، استقبال الإشعارات، وتقييم الحجوزات المكتملة. |
+| المدرّس | يُنشأ غير معتمد؛ وبعد اعتماده من المدير: إدارة دوراته ودروسه، نشر الدورات، إدارة مواعيده، تأكيد الحجوزات أو رفضها أو إنهاؤها، المحادثة، استقبال الإشعارات، وعرض إحصاءات ورسوم لوحة التحكم. |
+| المدير | اعتماد المدرّسين عبر إجراء مخصّص في لوحة الإدارة، إدارة الفئات، ومتابعة جميع الدورات والتسجيلات والمواعيد والحجوزات والتقييمات والإشعارات والرسائل من لوحة Django المخصّصة. |
 
-Role separation is enforced in code with `login_required` and the custom
-`role_required` / `student_required` / `tutor_required` / `approved_tutor_required`
-decorators, plus ownership checks and permission classes in the REST API. No role
-can access another role's pages or records.
+تُفرض الفصل بين الأدوار في الكود عبر `login_required` والمُزيّن المخصّص `role_required` / `student_required` / `tutor_required` / `approved_tutor_required`، إضافة إلى فحوص الملكية وأصناف الأذونات في واجهة REST. لا يستطيع أي دور الوصول إلى صفحات أو سجلات دور آخر.
 
-## 3. Database Design
+## 3. تصميم قاعدة البيانات
 
-The project is divided into separate Django apps: `accounts`, `courses`, `tutoring`,
-`api`, `notifications` and `chat`. It defines ten application models with
-One-to-One, One-to-Many and Many-to-Many relationships:
+يقسم المشروع إلى تطبيقات Django منفصلة: `accounts` و`courses` و`tutoring` و`api` و`notifications` و`chat`. ويُعرّف عشرة نماذج تطبيقية بعلاقات واحد لواحد وواحد إلى متعدد ومتعدد إلى متعدد:
 
-| App | Model | Core fields & relationship |
+| التطبيق | النموذج | الحقول والعلاقات الأساسية |
 | --- | --- | --- |
-| accounts | `Profile` | One-to-One with `User`; `role`, `is_approved`, `specialization`, `hourly_rate`, `last_activity` |
-| courses | `Category` | `name`, `description`; One-to-Many with `Course` |
-| courses | `Course` | FK to tutor (`User`) and `Category`; `title`, `description`, `level`, `price`, `is_published` |
-| courses | `Lesson` | FK to `Course`; `title`, `content`, `order` (unique per course) |
-| courses | `Enrollment` | FK to student (`User`) and `Course` (unique pair); M2M `completed_lessons` with `Lesson` |
-| tutoring | `AvailabilitySlot` | FK to tutor; `date`, `start_time`, `end_time`; future and non-overlapping |
-| tutoring | `Booking` | FK to student and `AvailabilitySlot`; `status` (`pending`, `confirmed`, `cancelled`, `done`), `note` |
-| tutoring | `Review` | One-to-One with `Booking`; `rating` (1–5), `comment` |
-| notifications | `Notification` | FK to `User` and optional `Booking`; `kind`, `message`, `is_read` |
-| chat | `ChatMessage` | FK to `Booking` and `User`; `body`, `is_read` |
+| accounts | `Profile` | علاقة واحد لواحد مع `User`؛ `role`، `is_approved`، `specialization`، `hourly_rate`، `last_activity` |
+| courses | `Category` | `name`، `description`؛ علاقة واحد إلى متعدد مع `Course` |
+| courses | `Course` | مفتاح خارجي إلى المدرّس (`User`) وإلى `Category`؛ `title`، `description`، `level`، `price`، `is_published` |
+| courses | `Lesson` | مفتاح خارجي إلى `Course`؛ `title`، `content`، `order` (فريد لكل دورة) |
+| courses | `Enrollment` | مفتاح خارجي إلى الطالب (`User`) وإلى `Course` (زوج فريد)؛ علاقة متعدد إلى متعدد `completed_lessons` مع `Lesson` |
+| tutoring | `AvailabilitySlot` | مفتاح خارجي إلى المدرّس؛ `date`، `start_time`، `end_time`؛ في المستقبل وغير متداخل |
+| tutoring | `Booking` | مفتاح خارجي إلى الطالب وإلى `AvailabilitySlot`؛ `status` (`pending`، `confirmed`، `cancelled`، `done`)، `note` |
+| tutoring | `Review` | علاقة واحد لواحد مع `Booking`؛ `rating` (من 1 إلى 5)، `comment` |
+| notifications | `Notification` | مفتاح خارجي إلى `User` واختياري إلى `Booking`؛ `kind`، `message`، `is_read` |
+| chat | `ChatMessage` | مفتاح خارجي إلى `Booking` وإلى `User`؛ `body`، `is_read` |
 
-The ERD diagram is available in `docs/erd/edulink_erd.png` (and SVG/DBML).
-The local development database is **MySQL**; PythonAnywhere deployment uses
-**SQLite** as required by the hosting environment.
+مخطط العلاقات متوفر في `docs/erd/edulink_erd.png` (وبصيغتَي SVG وDBML). قاعدة بيانات التطوير المحلي هي **MySQL**، أما النشر على PythonAnywhere فيستخدم **SQLite** كما تتطلّب بيئة الاستضافة.
 
-## 4. Business Rules (BR-1 to BR-10)
+## 4. القواعد التجارية (BR-1 إلى BR-10)
 
-Every rule is enforced in models, forms, services or views — not merely by hiding
-buttons in templates:
+كل قاعدة مُطبّقة في النماذج أو النماذج/النماذج البرمجية للتحقق أو الخدمات أو العروض (Views)، وليس بإخفاء الأزرار في القوالب فقط:
 
-- **BR-1** — Unapproved tutors are excluded from the public directory, course
-  visibility and booking creation.
-- **BR-2** — A unique constraint on `(student, course)` plus enrollment service
-  checks prevent duplicate enrollments.
-- **BR-3** — Progress is calculated as completed course lessons divided by total
-  lessons × 100 (0% for courses without lessons).
-- **BR-4** — Availability must be in the future with `end_time > start_time`
-  (form validation, `clean()` and DB check constraint).
-- **BR-5** — Overlapping slots for the same tutor are rejected with transactional
-  locking.
-- **BR-6** — A non-cancelled booking occupies its slot once; cancelling releases
-  the slot if it has not started. Started or ended slots cannot be booked.
-- **BR-7** — Only `pending → confirmed`, `pending/cancelled`, `confirmed → done`,
-  `confirmed → cancelled` are permitted, with actor and time restrictions; all
-  other transitions are rejected with clear error messages.
-- **BR-8** — A review requires a `done` booking, one review per booking, rating 1–5.
-- **BR-9** — Only students enroll, book and review; only approved tutors create
-  courses, lessons and slots.
-- **BR-10** — Ownership checks ensure tutors manage only their own courses/slots
-  and students see only their own bookings, reviews, notifications and chats.
+- **BR-1** — يُستبعد المدرّسون غير المعتمدين من الدليل العام وظهور الدورات وإنشاء الحجوزات.
+- **BR-2** — قيد التفرد على `(student, course)` مع فحوص خدمة التسجيل يمنع التسجيل المكرر.
+- **BR-3** — نسبة التقدّم = الدروس المكتملة ÷ إجمالي الدروس × 100 (0% للدورات بلا دروس).
+- **BR-4** — يجب أن يكون الموعد في المستقبل وبأن `end_time > start_time` (تحقق النموذج و`clean()` وقيد التحقق في قاعدة البيانات).
+- **BR-5** — تُرفض المواعيد المتداخلة لنفس المدرّس مع قفل ضمن معاملة (Transaction).
+- **BR-6** — الحجز غير الملغى يشغل موعده مرة واحدة؛ والإلغاء يحرّر الموعد إذا لم يبدأ بعد. لا يمكن حجز موعد بدأ أو انتهى.
+- **BR-7** — يُسمح فقط بالانتقالات `pending → confirmed` و`pending → cancelled` و`confirmed → done` و`confirmed → cancelled` مع قيود على الفاعل والوقت، وتُرفض أي انتقالات أخرى برسائل خطأ واضحة.
+- **BR-8** — يتطلّب التقييم حجزاً بحالة `done`، تقييم واحد لكل حجز، ودرجة من 1 إلى 5.
+- **BR-9** — الطالب فقط يسجّل ويحجز ويقيّم، والمدرّس المعتمد فقط ينشئ الدورات والدروس والمواعيد.
+- **BR-10** — فحوص الملكية تضمن أن المدرّس يدير دوراته ومواعيده فقط، وأن الطالب يرى حجوزاته وتقييماته وإشعاراته ومحادثاته فقط.
 
-## 5. Technical Implementation
+## 5. التنفيذ التقني
 
-- **Templates** inherited from `base.html` with role-aware navbar, footer and
-  `{% block content %}`, built-in filters (`|date`, `|length`, `|truncatewords`,
-  `|floatformat`), and custom filters in `courses/templatetags/course_filters.py`
-  (`course_price`, `progress_percent`, `level_badge`).
-- **Static files** organized in `static/css/style.css` and `static/images/logo.svg`,
-  with Bootstrap 5, Bootstrap Icons, responsive layouts and Chart.js on the tutor
-  dashboard.
-- **Function-based views** handling GET/POST, named URLs used with `{% url %}`,
-  forms with validation and CSRF protection, and user feedback via `messages`.
-- **Authentication** with registration, login/logout, `login_required`, custom
-  `role_required` decorator, and `LastActivityMiddleware` recording `last_activity`.
-- **Session usage** stores favorite course IDs (`courses/favorites.py`).
-- **Custom admin** with `list_display`, `search_fields`, `list_filter` and the
-  `Approve selected tutors` / `Unapprove selected tutors` actions.
-- **REST API (DRF)** with serializers, permissions and session + token auth:
-  `GET /api/courses/`, `GET /api/courses/{id}/`, `GET|POST /api/bookings/`,
-  `POST /api/auth/token/`.
-- **Bonus features** — student–tutor chat scoped to a booking, DRF token
-  authentication, Chart.js analytics on the tutor dashboard, and in-site
-  notifications for booking accept/reject/cancel/complete, reviews and messages.
-- **Security** — secrets loaded from an ignored `.env` file, `DEBUG=False` and
-  `PRODUCTION=True` in deployment (HTTPS redirect, secure cookies, HSTS,
-  `X_FRAME_OPTIONS=DENY`), plus transactional locking for concurrency safety.
+- **القوالب** موروثة من `base.html` مع شريط تنقل يتغيّر حسب الدور وتذييل و`{% block content %}`، وفلاتر مدمجة (`|date`، `|length`، `|truncatewords`، `|floatformat`)، وفلاتر مخصّصة في `courses/templatetags/course_filters.py` (`course_price`، `progress_percent`، `level_badge`).
+- **الملفات الثابتة** منظّمة في `static/css/style.css` و`static/images/logo.svg`، مع Bootstrap 5 وأيقونات Bootstrap وتصميم متجاوب وChart.js في لوحة المدرّس.
+- **عروض دالية (Function-based views)** تعالج GET/POST، وعناوين URL مسماة تُستخدم بـ `{% url %}`، ونماذج مع تحقق وحماية CSRF، وإFeedback للمستخدم عبر `messages`.
+- **المصادقة** تشمل إنشاء الحساب وتسجيل الدخول والخروج و`login_required` والمُزيّن المخصّص `role_required`، و`LastActivityMiddleware` الذي يسجّل `last_activity`.
+- **استخدام الجلسة (Session)** لحفظ معرّفات الدورات المفضّلة (`courses/favorites.py`).
+- **لوحة إدارة مخصّصة** بـ `list_display` و`search_fields` و`list_filter` وإجراءَي `Approve selected tutors` / `Unapprove selected tutors`.
+- **واجهة REST API (DRF)** بمسلسلات وأذونات ومصادقة جلسة وتوكن: `GET /api/courses/` و`GET /api/courses/{id}/` و`GET|POST /api/bookings/` و`POST /api/auth/token/`.
+- **المزايا الإضافية** — محادثة طالب–مدرّس محصورة بالحجز، مصادقة بالتوكن، رسوم Chart.js في لوحة المدرّس، وإشعارات داخل الموقع عند قبول/رفض/إلغاء/إنهاء الحجز وعند التقييمات والرسائل.
+- **الأمان** — الأسرار تُحمّل من ملف `.env` مستثنى من Git، ومع `DEBUG=False` و`PRODUCTION=True` في النشر (إعادة توجيه HTTPS، ملفات ارتباط آمنة، HSTS، `X_FRAME_OPTIONS=DENY`)، إضافة إلى أقفال المعاملات لضمان السلامة عند التزامن.
 
-## 6. How to Run Locally
+## 6. تشغيل المشروع محلياً
 
 ```cmd
 python -m venv venv
@@ -128,7 +87,7 @@ python -m pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Set `SECRET_KEY` and MySQL credentials in `.env`, then:
+اضبط `SECRET_KEY` وبيانات اعتماد MySQL في `.env`، ثم:
 
 ```cmd
 python manage.py migrate
@@ -136,9 +95,9 @@ python manage.py seed_demo_data
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ and http://127.0.0.1:8000/admin/.
+افتح http://127.0.0.1:8000/ وhttp://127.0.0.1:8000/admin/.
 
-Run the automated test suite:
+لتشغيل مجموعة الاختبارات الآلية:
 
 ```cmd
 python manage.py test
@@ -146,28 +105,26 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-## 7. Demo Accounts
+## 7. حسابات العرض التجريبية
 
-Created by `python manage.py seed_demo_data` (password `EduLink@2027`):
+تُنشأ عبر `python manage.py seed_demo_data` (كلمة المرور `EduLink@2027`):
 
-| Role | Username | Password |
+| الدور | اسم المستخدم | كلمة المرور |
 | --- | --- | --- |
-| Administrator | `Abdullah` | `EduLink@2027` |
-| Approved tutor | `tutor_demo` | `EduLink@2027` |
-| Student | `student_demo` | `EduLink@2027` |
+| المدير | `Abdullah` | `EduLink@2027` |
+| مدرّس معتمد | `tutor_demo` | `EduLink@2027` |
+| الطالب | `student_demo` | `EduLink@2027` |
 
-The seed command also creates 5 categories, a published Django course with 3
-lessons, an enrollment with progress, future availability slots, a pending
-booking, a completed booking and a 5-star review.
+كما ينشئ الأمر 5 فئات، دورة Django منشورة بـ 3 دروس، تسجيلاً بنسبة تقدّم، مواعيد متاحة مستقبلية، حجزاً قيد الانتظار، حجزاً مكتملاً وتقييماً بـ 5 نجوم.
 
-## 8. API Examples
+## 8. أمثلة على API
 
 ```cmd
 curl https://<username>.pythonanywhere.com/api/courses/
 curl https://<username>.pythonanywhere.com/api/courses/1/
 ```
 
-Obtain an API token and use it for student booking endpoints:
+الحصول على توكن API واستخدامه لنقاط حجوزات الطالب:
 
 ```cmd
 curl -X POST https://<username>.pythonanywhere.com/api/auth/token/ -d "username=student_demo&password=EduLink@2027"
@@ -175,10 +132,8 @@ curl https://<username>.pythonanywhere.com/api/bookings/ -H "Authorization: Toke
 curl -X POST https://<username>.pythonanywhere.com/api/bookings/ -H "Authorization: Token YOUR_TOKEN" -H "Content-Type: application/json" -d "{\"slot_id\":1,\"note\":\"Help with Django models\"}"
 ```
 
-Detailed API behavior and status codes are documented in `docs/API.md`.
+سلوك الواجهة ورموز الحالة مفصّلة في `docs/API.md`.
 
-## 9. Deployment
+## 9. النشر
 
-Target hosting: PythonAnywhere with SQLite. Step-by-step instructions are in
-`deployment/README.md`, with a WSGI template in `deployment/pythonanywhere_wsgi.py`
-and a private environment template in `deployment/.env.production.example`.
+الاستضافة المستهدفة: PythonAnywhere مع SQLite. الإرشادات التفصيلية في `deployment/README.md`، مع قالب WSGI في `deployment/pythonanywhere_wsgi.py` وقالب ملف البيئة الخاص في `deployment/.env.production.example`.

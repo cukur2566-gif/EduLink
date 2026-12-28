@@ -1,25 +1,24 @@
-# EduLink REST API Documentation
+# توثيق واجهة EduLink REST API
 
-## Overview
+## نظرة عامة
 
-Base URL (local): `http://127.0.0.1:8000/api/`
+العنوان الأساسي محلياً: `http://127.0.0.1:8000/api/`
 
-The API uses Django REST Framework with session authentication and token
-authentication (`Authorization: Token <key>`). Public course endpoints require no login. Booking operations require an authenticated student with a student profile who is not a superuser. The production URL will be added after deployment.
+تستخدم الواجهة Django REST Framework مع مصادقة الجلسة (Session) ومصادقة التوكن (`Authorization: Token <key>`). لا تتطلّب نقاط الدورات العامة تسجيل الدخول. أما عمليات الحجز فتتطلّب طالباً مسجّل الدخول يملك ملف `Profile` بدور `student` وليس مديراً أعلى (superuser). سيُضاف رابط الإنتاج بعد النشر.
 
-## Endpoints
+## نقاط النهاية
 
-| Method | Path | Access | Success |
-|---|---|---|---|
-| GET | `/api/courses/` | Public | 200 |
-| GET | `/api/courses/{id}/` | Public | 200 |
-| GET | `/api/bookings/` | Student | 200 |
-| POST | `/api/bookings/` | Student | 201 |
-| POST | `/api/auth/token/` | Public | 200 |
+| الطريقة | المسار | الصلاحية | النجاح |
+| --- | --- | --- | --- |
+| GET | `/api/courses/` | عامة | 200 |
+| GET | `/api/courses/{id}/` | عامة | 200 |
+| GET | `/api/bookings/` | طالب | 200 |
+| POST | `/api/bookings/` | طالب | 201 |
+| POST | `/api/auth/token/` | عامة | 200 |
 
-All examples below are illustrative, not captured live responses. IDs, dates, image URLs and timestamps depend on the database.
+جميع الأمثلة أدناه توضيحية وليست استجابات حيّة مأخوذة من الخادم؛ المعرّفات والتواريخ وروابط الصور والطوابع الزمنية تعتمد على بيانات قاعدة البيانات.
 
-## 1. List courses
+## 1. عرض قائمة الدورات
 
 `GET /api/courses/`
 
@@ -27,7 +26,7 @@ All examples below are illustrative, not captured live responses. IDs, dates, im
 curl http://127.0.0.1:8000/api/courses/
 ```
 
-Example response (200 OK):
+مثال استجابة (200 OK):
 
 ```json
 [
@@ -47,9 +46,9 @@ Example response (200 OK):
 ]
 ```
 
-Only published courses belonging to approved tutors are returned, ordered by creation date and ID descending. An empty result is an empty array. All response fields are read-only. Price is a decimal string under standard DRF settings; image is a URL or null. No API pagination or search parameters are implemented in the supplied views.
+تُعاد الدورات المنشورة للمدرّسين المعتمدين فقط، مرتّبة تنازلياً حسب تاريخ الإنشاء والمعرّف. عند عدم وجود نتائج تُعاد مصفوفة فارغة `[]`. جميع حقول الاستجابة للقراءة فقط. السعر سلسلة عشرية وفق إعدادات DRF القياسية، و`image` إما رابط أو `null`. لا يوجد ترقيم صفحي أو بحث عبر معاملات API في العروض المقدّمة.
 
-## 2. Retrieve course details
+## 2. عرض تفاصيل الدورة
 
 `GET /api/courses/{id}/`
 
@@ -57,7 +56,7 @@ Only published courses belonging to approved tutors are returned, ordered by cre
 curl http://127.0.0.1:8000/api/courses/1/
 ```
 
-Example response (200 OK):
+مثال استجابة (200 OK):
 
 ```json
 {
@@ -81,15 +80,15 @@ Example response (200 OK):
 }
 ```
 
-Lesson content and video URLs are not exposed. Missing, unpublished or ineligible courses return 404. Tutor names use the full name when available, otherwise the username.
+لا يُكشف محتوى الدروس أو روابط الفيديو. الدورات غير الموجودة أو غير المنشورة أو غير المؤهّلة تُعيد 404. يُستخدم الاسم الكامل للمدرّس إن وُجد، وإلا يُستخدم اسم المستخدم.
 
-## 3. List student bookings
+## 3. عرض حجوزات الطالب
 
 `GET /api/bookings/`
 
-Log in at `/accounts/login/` as a student and open the endpoint in the same browser. The session cookie authenticates the request. Only the current student's bookings are returned, ordered by creation date and ID descending.
+سجّل الدخول في `/accounts/login/` كطالب ثم افتح نقطة النهاية في نفس المتصفح؛ تُصادق الطلب ملف تعريف الارتباط للجلسة. تُعاد حجوزات الطالب الحالي فقط، مرتّبة تنازلياً حسب تاريخ الإنشاء والمعرّف.
 
-Example response (200 OK):
+مثال استجابة (200 OK):
 
 ```json
 [
@@ -112,18 +111,18 @@ Example response (200 OK):
 ]
 ```
 
-Booking statuses: `pending`, `confirmed`, `cancelled`, `done`. All list response fields are read-only. An empty booking list returns `[]`.
+حالات الحجز: `pending` و`confirmed` و`cancelled` و`done`. جميع حقول استجابة القائمة للقراءة فقط، وتُعيد القائمة الفارغة `[]`.
 
-## 4. Create a booking
+## 4. إنشاء حجز
 
 `POST /api/bookings/`
 
 Content-Type: `application/json`
 
-| Field | Type | Required | Validation |
-|---|---|---|---|
-| slot_id | Integer | Yes | At least 1; existing eligible future slot |
-| note | String | No | Blank allowed; trimmed; maximum 1000 characters; defaults to empty string |
+| الحقل | النوع | مطلوب | التحقق |
+| --- | --- | --- | --- |
+| slot_id | عدد صحيح | نعم | ≥ 1؛ موعد مستقبلي موجود ومؤهّل |
+| note | نص | لا | يُسمح بالفراغ؛ يُقتطع الفراغ الزائد؛ بحد أقصى 1000 حرف؛ القيمة الافتراضية سلسلة فارغة |
 
 ```json
 {
@@ -132,93 +131,92 @@ Content-Type: `application/json`
 }
 ```
 
-Replace the example ID with a currently available future slot. The authenticated student is assigned by the server; clients cannot set the student or booking status. BookingService enforces tutor approval, slot availability and booking rules. Successful creation returns 201 Created and a booking object with the same fields as a single item in the GET example, initially with status `pending`.
+استبدل المعرّف المثال بمعرّف موعد متاح فعلياً في المستقبل. الطالب المصادَق عليه يُحدَّد في الخادم؛ لا يستطيع العميل تعيين الطالب أو حالة الحجز. تُطبّق `BookingService` اعتماد المدرّس وتوفر الموعد وقواعد الحجز. عند النجاح يُعاد 201 Created وكائن الحجز بنفس حقول عنصر GET، بحالة أولية `pending`.
 
-### Browser testing and CSRF
+### الاختبار من المتصفح وCSRF
 
-1. Start the local server with `python manage.py runserver`.
-2. Log in at `http://127.0.0.1:8000/accounts/login/` as a student.
-3. Open `http://127.0.0.1:8000/api/bookings/` in the same browser.
-4. Use the DRF browsable API POST form with an available slot ID and optional note.
-5. Verify HTTP 201 and refresh the GET list.
+1. شغّل الخادم المحلي بـ `python manage.py runserver`.
+2. سجّل الدخول في `http://127.0.0.1:8000/accounts/login/` كطالب.
+3. افتح `http://127.0.0.1:8000/api/bookings/` في نفس المتصفح.
+4. استخدم نموذج POST في واجهة DRF القابلة للتصفّح بمعرّف موعد متاح وملاحظة اختيارية.
+5. تحقّق من 201 ثم حدّث قائمة GET.
 
-For a programmatic POST using session authentication, send the authenticated session cookie, CSRF cookie and matching `X-CSRFToken` header. Do not share real session cookies or tokens. Example Windows CMD template (replace all placeholders with values from your own authenticated local session):
+لإرسال POST برمجياً باستخدام مصادقة الجلسة، أرسل ملف جلسة المصادقة وملف CSRF وترويسة `X-CSRFToken` المطابقة. لا تشارك ملفات الجلسة أو التوكنات الحقيقية. قالب لأوامر Windows CMD (استبدل جميع العناصر النائبة بقيم من جلستك المحلية المصادَق عليها):
 
 ```cmd
 curl -X POST http://127.0.0.1:8000/api/bookings/ -H "Content-Type: application/json" -H "X-CSRFToken: YOUR_CSRF_TOKEN" -b "sessionid=YOUR_SESSION_ID; csrftoken=YOUR_CSRF_COOKIE" -d "{\"slot_id\":8,\"note\":\"Django help\"}"
 ```
 
-## 5. Obtain an API token (bonus)
+## 5. الحصول على توكن API (ميزة إضافية)
 
 `POST /api/auth/token/`
 
-Content-Type: `application/x-www-form-urlencoded` or `application/json`
+Content-Type: `application/x-www-form-urlencoded` أو `application/json`
 
 ```json
 {"username": "student_demo", "password": "EduLink@2027"}
 ```
 
-Successful response (200 OK):
+استجابة النجاح (200 OK):
 
 ```json
 {"token": "9944b09199c62bcf9418ad846dd0e4bbdfc6ee4b"}
 ```
 
-Invalid credentials return `400 Bad Request`. Send the returned token in the
-`Authorization` header for authenticated requests:
+بيانات الدخول غير الصحيحة تُعيد `400 Bad Request`. أرسل التوكن في ترويسة `Authorization` للطلبات التي تتطلب مصادقة:
 
 ```cmd
 curl http://127.0.0.1:8000/api/bookings/ -H "Authorization: Token 9944b09199c62bcf9418ad846dd0e4bbdfc6ee4b"
 ```
 
-## HTTP status codes and errors
+## رموز حالة HTTP والأخطاء
 
-| Code | Meaning |
-|---|---|
-| 200 | Successful retrieval |
-| 201 | Booking created |
-| 400 | Invalid input or business-rule violation |
-| 403 | Access denied or CSRF failure |
-| 404 | Course or slot not found |
-| 405 | Unsupported HTTP method |
+| الرمز | المعنى |
+| --- | --- |
+| 200 | استرجاع ناجح |
+| 201 | تم إنشاء الحجز |
+| 400 | مدخلات غير صالحة أو مخالفة لقاعدة تجارية |
+| 403 | الوصول مرفوض أو فشل CSRF |
+| 404 | الدورة أو الموعد غير موجود |
+| 405 | طريقة HTTP غير مدعومة |
 
-Illustrative validation error for a missing slot ID (400):
+مثال توضيحي لخطأ التحقق عند غياب `slot_id` (400):
 
 ```json
 {"slot_id": ["This field is required."]}
 ```
 
-Illustrative role permission error (403):
+مثال توضيحي لخطأ صلاحية الدور (403):
 
 ```json
 {"detail": "Only students can access this endpoint."}
 ```
 
-Illustrative already-booked slot error (400):
+مثال توضيحي لموعد محجوز مسبقاً (400):
 
 ```json
 ["This slot is already booked."]
 ```
 
-Business-rule errors may be arrays or field-keyed objects because Django validation errors are converted to DRF validation errors. Exact messages can depend on the failure and framework configuration. Booking updates, cancellations, completion and reviews are handled by the web application, not by these API endpoints. HEAD and OPTIONS may also be provided by DRF automatically.
+قد تُعاد أخطاء القواعد التجارية كمصفوفة أو ككائن مفاتيح حقول، لأن أخطاء تحقق Django تُحوّل إلى أخطاء تحقق DRF. تعتمد الرسائل الدقيقة على نوع الفشل وإعدادات الإطار. أما تحديث الحجوزات وإلغاؤها وإنهاؤها والتقييمات فتُدار عبر تطبيق الويب لا عبر نقاط API هذه. كما قد يوفّر DRF تلقائياً الطريقتين HEAD وOPTIONS.
 
-## Implementation and security
+## التنفيذ والأمان
 
-- `api/serializers.py`: seven serializers for courses, categories, lesson summaries, slots and bookings.
-- `api/views.py`: three generic views; public course filtering and student-specific booking filtering.
-- `api/permissions.py`: `IsStudent` custom permission.
-- `api/urls.py`: three named URL patterns mounted under `/api/`.
-- Course queries use `select_related`, `Count` and lesson prefetching for detail.
-- Booking queries select related slots and tutors.
-- Booking creation delegates to the shared transactional BookingService.
-- Public serializers exclude private contact information and protected lesson content.
+- `api/serializers.py`: سبعة مسلسلات للدورات والفئات وملخصات الدروس والمواعيد والحجوزات.
+- `api/views.py`: ثلاثة عروض عامة؛ تصفية الدورات المنشورة وتصفية الحجوزات خاصة بالطالب الحالي.
+- `api/permissions.py`: إذن مخصّص `IsStudent`.
+- `api/urls.py`: ثلاثة أنماط عناوين مسماة مركّبة تحت `/api/`.
+- تستفيد استعلامات الدورات من `select_related` و`Count` وPreload للدروس في التفاصيل.
+- تستفيد استعلامات الحجوزات من تحميل المواعيد والمدرّسين المرتبطين.
+- يُفوَّض إنشاء الحجز إلى `BookingService` المشتركة ذات المعاملة الآمنة.
+- تستبعد المسلسلات العامة بيانات التواصل الخاصة ومحتوى الدروس المحمي.
 
-## Automated verification
+## التحقق الآلي
 
 ```cmd
 python manage.py test api -v 1
 ```
 
-The API suite contains 108 tests covering courses, bookings, token authentication, security and query performance. Final local project regression passed 772 tests on MySQL and 772 on SQLite. Recorded API query scaling: course list 1 to 1, course detail 2 to 2, booking list 1 to 1. These are test-specific measurements, not production request totals.
+تحتوي مجموعة اختبارات API على 108 اختبارات تغطي الدورات والحجوزات ومصادقة التوكن والأمان وأداء الاستعلامات. اجتاز الاختبار النهائي الشامل للمشروع 772 اختباراً على MySQL و772 على SQLite. عدد استعلامات API المسجّل عند التوسيع: قائمة الدورات 1 ← 1، تفاصيل الدورة 2 ← 2، قائمة الحجوزات 1 ← 1. هذه قياسات خاصة بالاختبارات وليست إجمالي طلبات الإنتاج.
 
-Public deployment and live HTTPS verification remain pending.
+ما زال النشر العام والتحقق من HTTPS الحيّ قيد الانتظار.

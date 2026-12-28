@@ -1,17 +1,16 @@
-# Deploying EduLink on PythonAnywhere
+# نشر EduLink على PythonAnywhere
 
-PythonAnywhere free accounts use SQLite, which is supported by `config/settings.py`
-when `DB_ENGINE=django.db.backends.sqlite3`.
+تستخدم الحسابات المجانية على PythonAnywhere قاعدة بيانات SQLite، وهي مدعومة في `config/settings.py` عند ضبط `DB_ENGINE=django.db.backends.sqlite3`.
 
-## 1. Create the web app
+## 1. إنشاء تطبيق الويب
 
-1. Register/sign in at https://www.pythonanywhere.com/.
-2. Open **Web → Add a new web app → Manual configuration → Python 3.11+ (Django)**.
-3. Note the generated domain: `<username>.pythonanywhere.com`.
+1. سجّل حساباً أو سجّل الدخول على https://www.pythonanywhere.com/.
+2. افتح **Web → Add a new web app → Manual configuration → Python 3.11+ (Django)**.
+3. دوّن النطاق المُنشأ: `<username>.pythonanywhere.com`.
 
-## 2. Upload the source code
+## 2. رفع ملفات المشروع
 
-In a **Bash console**:
+في **وحدة تحكّم Bash**:
 
 ```bash
 cd ~
@@ -23,18 +22,16 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## 3. Create the private environment file
+## 3. إنشاء ملف البيئة الخاص
 
 ```bash
 cp deployment/.env.production.example .env
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-Edit `.env` and set `SECRET_KEY` to the generated key and
-`ALLOWED_HOSTS=<username>.pythonanywhere.com`. Keep `.env` private; it is
-excluded by `.gitignore`.
+عدّل `.env` وضع المفتاح المولّد في `SECRET_KEY` واضبط `ALLOWED_HOSTS=<username>.pythonanywhere.com`. حافظ على خصوصية `.env`؛ وهو مستثنى عبر `.gitignore`.
 
-## 4. Initialize the database and static files
+## 4. تهيئة قاعدة البيانات والملفات الثابتة
 
 ```bash
 cd ~/EduLink
@@ -45,32 +42,28 @@ python manage.py collectstatic --noinput
 python manage.py seed_demo_data
 ```
 
-`seed_demo_data` creates the ready demo accounts (`Abdullah`, `tutor_demo`,
-`student_demo`) with the password in `DEMO_PASSWORD` (default `EduLink@2027`),
-plus categories, a published course, lessons, availability slots and a review.
-It is safe to run more than once.
+يُنشئ `seed_demo_data` حسابات العرض الجاهزة (`Abdullah` و`tutor_demo` و`student_demo`) بكلمة المرور الموجودة في `DEMO_PASSWORD` (الافتراضية `EduLink@2027`)، إضافة إلى الفئات ودورة منشورة ودروس ومواعيد متاحة وتقييم. الأمر آمن عند تكراره.
 
-## 5. Configure WSGI and file mappings
+## 5. ضبط WSGI وربط المجلدات
 
-In **Web → Code → WSGI configuration file**, paste the contents of
-`deployment/pythonanywhere_wsgi.py` and replace `<your-pythonanywhere-username>`.
+في **Web → Code → WSGI configuration file**، الصق محتوى `deployment/pythonanywhere_wsgi.py` واستبدل `<your-pythonanywhere-username>` باسم مستخدمك.
 
-In **Web → Static files**, add:
+في **Web → Static files**، أضف:
 
-| URL | Directory |
+| الرابط | المجلد |
 | --- | --- |
 | `/static/` | `/home/<username>/EduLink/staticfiles` |
 | `/media/` | `/home/<username>/EduLink/media` |
 
-Set the virtualenv to `/home/<username>/EduLink/venv`.
+اضبط البيئة الافتراضية (virtualenv) على `/home/<username>/EduLink/venv`.
 
-## 6. Reload and verify
+## 6. إعادة التحميل والتحقق
 
-Click **Reload** and then verify:
+اضغط **Reload** ثم تحقّق من الآتي:
 
-- `https://<username>.pythonanywhere.com/` redirects to the public course catalog.
-- `https://<username>.pythonanywhere.com/admin/` accepts the admin demo account.
-- `https://<username>.pythonanywhere.com/api/courses/` returns published courses.
-- Log in as `student_demo` and confirm favorites, bookings, chat and notifications.
-- Log in as `tutor_demo` and confirm the dashboard charts, availability and bookings.
-- `DEBUG` is `False` and no secret values appear in the public GitHub repository.
+- `https://<username>.pythonanywhere.com/` يُحوّل إلى كتالوج الدورات العام.
+- `https://<username>.pythonanywhere.com/admin/` يقبل حساب المدير التجريبي.
+- `https://<username>.pythonanywhere.com/api/courses/` يُعيد الدورات المنشورة.
+- سجّل الدخول كـ `student_demo` وتحقّق من المفضلة والحجوزات والمحادثة والإشعارات.
+- سجّل الدخول كـ `tutor_demo` وتحقّق من الرسوم البيانية في لوحة التحكم والمواعيد والحجوزات.
+- أن `DEBUG` يساوي `False` وأنه لا تظهر أي قيم أسرار في مستودع GitHub العام.
