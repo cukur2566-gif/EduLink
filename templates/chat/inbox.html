@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages | EduLink{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h1 class="h2 fw-bold">
+        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        Messages
+    </h1>
+    <p class="text-muted mb-0">
+        Conversations connected to your tutoring bookings.
+    </p>
+</div>
+
+{% if bookings %}
+
+    <div class="list-group shadow-sm">
+
+        {% for booking in bookings %}
+
+            <a href="{% url 'chat:thread' booking.pk %}"
+               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="fw-semibold">
+                        Booking #{{ booking.pk }}
+                        {% if user.profile.role == 'student' %}
+                            · {{ booking.slot.tutor.get_full_name|default:booking.slot.tutor.username }}
+                        {% else %}
+                            · {{ booking.student.get_full_name|default:booking.student.username }}
+                        {% endif %}
+                    </div>
+
+                    <small class="text-muted">
+                        {{ booking.slot.date|date:"M d, Y" }}
+                        {{ booking.slot.start_time|time:"H:i" }}
+                        ·
+                        {{ booking.get_status_display }}
+                        ·
+                        {{ booking.messages.count }} message{{ booking.messages.count|pluralize }}
+                    </small>
+                </div>
+
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="alert alert-info">
+        You have no bookings to chat about yet.
+        <a href="{% url 'tutoring:tutor_list' %}" class="alert-link">
+            Explore tutors
+        </a>
+        to book a session.
+    </div>
+
+{% endif %}
+
+{% endblock %}

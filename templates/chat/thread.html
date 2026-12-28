@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat · Booking #{{ booking.pk }} | EduLink{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+    <div>
+        <h1 class="h2 fw-bold">
+            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+            Chat with {{ other_party.get_full_name|default:other_party.username }}
+        </h1>
+
+        <p class="text-muted mb-0">
+            Booking #{{ booking.pk }}
+            ·
+            {{ booking.slot.date|date:"M d, Y" }}
+            {{ booking.slot.start_time|time:"H:i" }}
+            ·
+            {{ booking.get_status_display }}
+        </p>
+    </div>
+
+    <a href="{% url 'chat:inbox' %}"
+       class="btn btn-outline-secondary">
+        All Conversations
+    </a>
+
+</div>
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body" style="max-height: 420px; overflow-y: auto;">
+
+        {% if chat_messages %}
+
+            {% for message in chat_messages %}
+
+                <div class="d-flex mb-3 {% if message.sender == user %}justify-content-end{% endif %}">
+
+                    <div class="p-3 rounded-3 {% if message.sender == user %}bg-primary text-white{% else %}bg-light border{% endif %}"
+                         style="max-width: 75%;">
+
+                        <div style="white-space: pre-wrap;">{{ message.body }}</div>
+
+                        <div class="small mt-1 {% if message.sender == user %}text-white-50{% else %}text-muted{% endif %}">
+                            {{ message.created_at|date:"M d, Y H:i" }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="text-muted text-center mb-0">
+                No messages yet. Start the conversation below.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% if chat_closed %}
+
+    <div class="alert alert-warning">
+        This booking was cancelled, so the chat is read-only.
+    </div>
+
+{% else %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h6 fw-bold mb-3">Send a message</h2>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% include 'components/form_fields.html' with form=form %}
+
+                <button type="submit" class="btn btn-primary mt-2">
+                    <i class="bi bi-send" aria-hidden="true"></i>
+                    Send
+                </button>
+            </form>
+        </div>
+    </div>
+
+{% endif %}
+
+{% endblock %}
