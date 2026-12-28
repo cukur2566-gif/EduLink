@@ -56,6 +56,7 @@ INSTALLED_APPS = [
 
     # Third-party Apps
     'rest_framework',
+    'rest_framework.authtoken',
 
 
     # EduLink Apps
@@ -63,6 +64,8 @@ INSTALLED_APPS = [
     'courses.apps.CoursesConfig',
     'tutoring.apps.TutoringConfig',
     'api.apps.ApiConfig',
+    'notifications.apps.NotificationsConfig',
+    'chat.apps.ChatConfig',
 ]
 
 MIDDLEWARE = [
@@ -91,6 +94,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'notifications.context_processors.unread_notifications',
             ],
         },
     },
@@ -241,6 +245,7 @@ REST_FRAMEWORK = {
 
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
     ],
 
     'DEFAULT_PERMISSION_CLASSES': [

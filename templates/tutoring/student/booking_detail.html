@@ -21,7 +21,14 @@
                 Booking #{{ booking.pk }}
             </h1>
 
-            {% include 'tutoring/components/booking_status.html' %}
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'chat:thread' booking.pk %}"
+                   class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                    Open Chat
+                </a>
+                {% include 'tutoring/components/booking_status.html' %}
+            </div>
 
         </div>
 

@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from accounts.models import Profile
+from notifications.services import NotificationService
 
 from .models import AvailabilitySlot, Booking, Review
 User = get_user_model()
@@ -356,6 +357,12 @@ class BookingService:
             update_fields=['status', 'updated_at']
         )
 
+        NotificationService.notify_booking_status_change(
+            booking=booking,
+            new_status=new_status,
+            actor=actor,
+        )
+
         return booking
 
 
@@ -440,5 +447,9 @@ class ReviewService:
 
         review.full_clean()
         review.save()
+
+        NotificationService.notify_review_received(
+            review=review
+        )
 
         return review

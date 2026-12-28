@@ -465,6 +465,43 @@
 
 </div>
 
+<!-- Analytics Charts -->
+<h2 class="h5 fw-bold mb-3">
+    Analytics
+</h2>
+
+<div class="row g-4 mb-5">
+
+    <div class="col-12 col-lg-6">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h3 class="h6 fw-bold mb-3">
+                    Bookings by Status
+                </h3>
+                <canvas id="bookingStatusChart"
+                        height="220"
+                        role="img"
+                        aria-label="Bar chart of bookings by status"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h3 class="h6 fw-bold mb-3">
+                    Course Publishing
+                </h3>
+                <canvas id="coursePublishingChart"
+                        height="220"
+                        role="img"
+                        aria-label="Doughnut chart of published and draft courses"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
 <!-- Quick Actions -->
 <h2 class="h5 fw-bold mb-3">
     Quick Actions
@@ -534,4 +571,64 @@
 
 {% endif %}
 
+{% endblock %}
+
+{% block extra_js %}
+{% if profile.is_approved %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const bookingCanvas = document.getElementById('bookingStatusChart');
+    const courseCanvas = document.getElementById('coursePublishingChart');
+    if (!bookingCanvas || !courseCanvas || typeof Chart === 'undefined') {
+        return;
+    }
+
+    new Chart(bookingCanvas, {
+        type: 'bar',
+        data: {
+            labels: ['Pending', 'Confirmed', 'Done', 'Cancelled'],
+            datasets: [{
+                label: 'Bookings',
+                data: [
+                    {{ pending_bookings_count }},
+                    {{ confirmed_bookings_count }},
+                    {{ completed_sessions_count }},
+                    {{ cancelled_bookings_count }}
+                ],
+                backgroundColor: [
+                    '#ffc107', '#0d6efd', '#198754', '#dc3545'
+                ],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+
+    new Chart(courseCanvas, {
+        type: 'doughnut',
+        data: {
+            labels: ['Published', 'Draft'],
+            datasets: [{
+                data: [
+                    {{ published_courses_count }},
+                    {{ draft_courses_count }}
+                ],
+                backgroundColor: ['#198754', '#adb5bd']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+})();
+</script>
+{% endif %}
 {% endblock %}
