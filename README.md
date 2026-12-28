@@ -255,7 +255,7 @@ python -m pip check
 - `deployment/.env.production.example` — قالب ملف البيئة الخاص.
 
 - رابط الموقع الحي: بانتظار النشر.
-- مستودع GitHub: بانتظار الرفع.
+- مستودع GitHub: https://github.com/cukur2566-gif/EduLink
 
 يتطلّب النشر إعداد ملف بيئة خاصاً، و`DEBUG=False`، و`PRODUCTION=True`، وضبط `ALLOWED_HOSTS`، وترحيلات قاعدة البيانات، وجمع الملفات الثابتة، وضبط WSGI وربط مجلدَي الثابتات والوسائط. تحقّق من عمل HTTPS وحسابات العرض على الموقع المستضاف قبل التسليم.
 

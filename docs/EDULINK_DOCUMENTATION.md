@@ -9,7 +9,7 @@
 | اسم الطالب | عبدالله الكرد (Abdullah Elkurd) |
 | الرقم الجامعي | 120231200 |
 | رابط الموقع | بانتظار النشر على PythonAnywhere (`https://<username>.pythonanywhere.com`) |
-| رابط كود GitHub | بانتظار الرفع (`https://github.com/<username>/EduLink`) |
+| رابط كود GitHub | https://github.com/cukur2566-gif/EduLink |
 | موعد التسليم النهائي | 5 يناير 2027 |
 
 ## 1. فكرة المشروع
