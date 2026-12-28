@@ -1,0 +1,157 @@
+// EduLink logical ERD. Default Django auth user shown; framework-only tables omitted.
+// ID types are illustrative (verify actual migration/database types).
+Table auth_user {
+  id bigint [pk, increment]
+  username varchar(150) [not null, unique]
+  password varchar(128) [not null]
+  first_name varchar(150) [not null]
+  last_name varchar(150) [not null]
+  email varchar(254) [not null]
+  is_staff boolean [not null]
+  is_active boolean [not null]
+  is_superuser boolean [not null]
+  last_login datetime
+  date_joined datetime [not null]
+}
+
+Table accounts_profile {
+  id bigint [pk, increment]
+  user_id bigint [not null, unique]
+  role varchar(10) [not null]
+  is_approved boolean [not null]
+  specialization varchar(150) [not null]
+  hourly_rate decimal(10,2) [not null]
+  bio text [not null]
+  phone varchar(20) [not null]
+  image varchar(100) [not null]
+  last_activity datetime
+  created_at datetime [not null]
+}
+
+Table courses_category {
+  id bigint [pk, increment]
+  name varchar(100) [not null, unique]
+  description text [not null]
+}
+
+Table courses_course {
+  id bigint [pk, increment]
+  tutor_id bigint [not null]
+  category_id bigint [not null]
+  title varchar(200) [not null]
+  description text [not null]
+  level varchar(20) [not null]
+  price decimal(10,2) [not null]
+  image varchar(100) [not null]
+  is_published boolean [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table courses_lesson {
+  id bigint [pk, increment]
+  course_id bigint [not null]
+  title varchar(200) [not null]
+  content text [not null]
+  video_url varchar(200) [not null]
+  order integer [not null]
+  created_at datetime [not null]
+  indexes {
+    (course_id, order) [unique]
+  }
+}
+
+Table courses_enrollment {
+  id bigint [pk, increment]
+  student_id bigint [not null]
+  course_id bigint [not null]
+  enrolled_at datetime [not null]
+  indexes {
+    (student_id, course_id) [unique]
+  }
+}
+
+Table courses_enrollment_completed_lessons {
+  id bigint [pk, increment]
+  enrollment_id bigint [not null]
+  lesson_id bigint [not null]
+  indexes {
+    (enrollment_id, lesson_id) [unique]
+  }
+}
+
+Table tutoring_availabilityslot {
+  id bigint [pk, increment]
+  tutor_id bigint [not null]
+  date date [not null]
+  start_time time [not null]
+  end_time time [not null]
+  created_at datetime [not null]
+  Note: 'CHECK: end_time > start_time. Future and overlap validation in application.'
+}
+
+Table tutoring_booking {
+  id bigint [pk, increment]
+  student_id bigint [not null]
+  slot_id bigint [not null]
+  status varchar(15) [not null]
+  note text [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes {
+    (slot_id, status)
+    (student_id, status)
+  }
+  Note: 'Multiple historical bookings per slot; at most one non-cancelled booking enforced by application.'
+}
+
+Table tutoring_review {
+  id bigint [pk, increment]
+  booking_id bigint [not null, unique]
+  rating smallint [not null]
+  comment text [not null]
+  created_at datetime [not null]
+  Note: 'CHECK: rating between 1 and 5. Only done bookings can be reviewed.'
+}
+
+Table notifications_notification {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  booking_id bigint
+  kind varchar(30) [not null]
+  message varchar(255) [not null]
+  is_read boolean [not null]
+  created_at datetime [not null]
+  indexes {
+    (user_id, is_read, created_at) [name: 'notif_user_read_idx']
+  }
+}
+
+Table chat_chatmessage {
+  id bigint [pk, increment]
+  booking_id bigint [not null]
+  sender_id bigint [not null]
+  body text [not null]
+  is_read boolean [not null]
+  created_at datetime [not null]
+  indexes {
+    (booking_id, created_at) [name: 'chat_booking_created_idx']
+  }
+}
+
+Ref: accounts_profile.user_id - auth_user.id
+Ref: courses_course.tutor_id > auth_user.id
+Ref: courses_course.category_id > courses_category.id
+Ref: courses_lesson.course_id > courses_course.id
+Ref: courses_enrollment.student_id > auth_user.id
+Ref: courses_enrollment.course_id > courses_course.id
+Ref: courses_enrollment_completed_lessons.enrollment_id > courses_enrollment.id
+Ref: courses_enrollment_completed_lessons.lesson_id > courses_lesson.id
+Ref: tutoring_availabilityslot.tutor_id > auth_user.id
+Ref: tutoring_booking.student_id > auth_user.id
+Ref: tutoring_booking.slot_id > tutoring_availabilityslot.id
+Ref: tutoring_review.booking_id - tutoring_booking.id
+Ref: notifications_notification.user_id > auth_user.id
+Ref: notifications_notification.booking_id > tutoring_booking.id
+Ref: chat_chatmessage.booking_id > tutoring_booking.id
+Ref: chat_chatmessage.sender_id > auth_user.id

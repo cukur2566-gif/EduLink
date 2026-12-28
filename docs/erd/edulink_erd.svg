@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1235" width="1120" height="1235">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker></defs>
+<rect width="1120" height="1235" fill="#f8fafc"/>
+<text x="40" y="42" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#0f172a">EduLink | Entity Relationship Diagram</text>
+<text x="40" y="68" font-family="Arial, sans-serif" font-size="13" fill="#475569">MySQL (local) / SQLite (deployment) · 10 application models + Django auth &amp; M2M progress table</text>
+<line x1="195.0" y1="426.0" x2="195.0" y2="371.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="405.0" y1="561.5" x2="350.0" y2="235.5" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="560.0" y1="426.0" x2="560.0" y2="203.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="560.0" y1="752.0" x2="560.0" y2="697.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="770.0" y1="162.0" x2="350.0" y2="235.5" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="925.0" y1="224.0" x2="560.0" y2="426.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="560.0" y1="994.0" x2="925.0" y2="224.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="560.0" y1="994.0" x2="560.0" y2="939.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="770.0" y1="509.0" x2="350.0" y2="235.5" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="770.0" y1="845.5" x2="350.0" y2="235.5" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="925.0" y1="752.0" x2="925.0" y2="592.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="925.0" y1="994.0" x2="925.0" y2="939.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="195.0" y1="752.0" x2="195.0" y2="371.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="350.0" y1="845.5" x2="770.0" y2="845.5" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="350.0" y1="1077.0" x2="770.0" y2="845.5" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<line x1="195.0" y1="994.0" x2="195.0" y2="371.0" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.7"/>
+<rect x="40" y="100" width="310" height="271" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="40" y="100" width="310" height="30" rx="4" fill="#334155"/>
+<text x="50" y="120" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">auth_user</text>
+<text x="50" y="145" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="205" y="145" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="312" y="145" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="50" y="166" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">username</text>
+<text x="205" y="166" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(150)</text>
+<text x="312" y="166" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">UQ</text>
+<text x="50" y="187" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">password</text>
+<text x="205" y="187" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(128)</text>
+<text x="50" y="208" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">first_name</text>
+<text x="205" y="208" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(150)</text>
+<text x="50" y="229" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">last_name</text>
+<text x="205" y="229" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(150)</text>
+<text x="50" y="250" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">email</text>
+<text x="205" y="250" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(254)</text>
+<text x="50" y="271" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">is_staff</text>
+<text x="205" y="271" font-family="Arial, sans-serif" font-size="11" fill="#475569">boolean</text>
+<text x="50" y="292" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">is_active</text>
+<text x="205" y="292" font-family="Arial, sans-serif" font-size="11" fill="#475569">boolean</text>
+<text x="50" y="313" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">is_superuser</text>
+<text x="205" y="313" font-family="Arial, sans-serif" font-size="11" fill="#475569">boolean</text>
+<text x="50" y="334" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">last_login</text>
+<text x="205" y="334" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<text x="50" y="355" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">date_joined</text>
+<text x="205" y="355" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<rect x="405" y="100" width="310" height="103" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="405" y="100" width="310" height="30" rx="4" fill="#334155"/>
+<text x="415" y="120" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">courses_category</text>
+<text x="415" y="145" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="570" y="145" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="677" y="145" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="415" y="166" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">name</text>
+<text x="570" y="166" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(100)</text>
+<text x="677" y="166" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">UQ</text>
+<text x="415" y="187" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">description</text>
+<text x="570" y="187" font-family="Arial, sans-serif" font-size="11" fill="#475569">text</text>
+<rect x="770" y="100" width="310" height="124" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="770" y="100" width="310" height="30" rx="4" fill="#334155"/>
+<text x="780" y="120" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">courses_enrollment</text>
+<text x="780" y="145" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="935" y="145" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="1042" y="145" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="780" y="166" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">student_id</text>
+<text x="935" y="166" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="780" y="187" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">course_id</text>
+<text x="935" y="187" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="780" y="208" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">enrolled_at</text>
+<text x="935" y="208" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<rect x="40" y="426" width="310" height="271" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="40" y="426" width="310" height="30" rx="4" fill="#334155"/>
+<text x="50" y="446" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">accounts_profile</text>
+<text x="50" y="471" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="205" y="471" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="312" y="471" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="50" y="492" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">user_id</text>
+<text x="205" y="492" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="312" y="492" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">UQ</text>
+<text x="50" y="513" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">role</text>
+<text x="205" y="513" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(10)</text>
+<text x="50" y="534" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">is_approved</text>
+<text x="205" y="534" font-family="Arial, sans-serif" font-size="11" fill="#475569">boolean</text>
+<text x="50" y="555" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">specialization</text>
+<text x="205" y="555" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(150)</text>
+<text x="50" y="576" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">hourly_rate</text>
+<text x="205" y="576" font-family="Arial, sans-serif" font-size="11" fill="#475569">decimal(10,2)</text>
+<text x="50" y="597" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">bio</text>
+<text x="205" y="597" font-family="Arial, sans-serif" font-size="11" fill="#475569">text</text>
+<text x="50" y="618" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">phone</text>
+<text x="205" y="618" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(20)</text>
+<text x="50" y="639" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">image</text>
+<text x="205" y="639" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(100)</text>
+<text x="50" y="660" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">last_activity</text>
+<text x="205" y="660" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<text x="50" y="681" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">created_at</text>
+<text x="205" y="681" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<rect x="405" y="426" width="310" height="271" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="405" y="426" width="310" height="30" rx="4" fill="#334155"/>
+<text x="415" y="446" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">courses_course</text>
+<text x="415" y="471" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="570" y="471" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="677" y="471" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="415" y="492" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">tutor_id</text>
+<text x="570" y="492" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="415" y="513" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">category_id</text>
+<text x="570" y="513" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="415" y="534" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">title</text>
+<text x="570" y="534" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(200)</text>
+<text x="415" y="555" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">description</text>
+<text x="570" y="555" font-family="Arial, sans-serif" font-size="11" fill="#475569">text</text>
+<text x="415" y="576" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">level</text>
+<text x="570" y="576" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(20)</text>
+<text x="415" y="597" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">price</text>
+<text x="570" y="597" font-family="Arial, sans-serif" font-size="11" fill="#475569">decimal(10,2)</text>
+<text x="415" y="618" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">image</text>
+<text x="570" y="618" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(100)</text>
+<text x="415" y="639" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">is_published</text>
+<text x="570" y="639" font-family="Arial, sans-serif" font-size="11" fill="#475569">boolean</text>
+<text x="415" y="660" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">created_at</text>
+<text x="570" y="660" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<text x="415" y="681" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">updated_at</text>
+<text x="570" y="681" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<rect x="770" y="426" width="310" height="166" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="770" y="426" width="310" height="30" rx="4" fill="#334155"/>
+<text x="780" y="446" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">tutoring_availabilityslot</text>
+<text x="780" y="471" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="935" y="471" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="1042" y="471" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="780" y="492" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">tutor_id</text>
+<text x="935" y="492" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="780" y="513" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">date</text>
+<text x="935" y="513" font-family="Arial, sans-serif" font-size="11" fill="#475569">date</text>
+<text x="780" y="534" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">start_time</text>
+<text x="935" y="534" font-family="Arial, sans-serif" font-size="11" fill="#475569">time</text>
+<text x="780" y="555" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">end_time</text>
+<text x="935" y="555" font-family="Arial, sans-serif" font-size="11" fill="#475569">time</text>
+<text x="780" y="576" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">created_at</text>
+<text x="935" y="576" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<rect x="40" y="752" width="310" height="187" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="40" y="752" width="310" height="30" rx="4" fill="#334155"/>
+<text x="50" y="772" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">notifications_notification</text>
+<text x="50" y="797" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="205" y="797" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="312" y="797" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="50" y="818" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">user_id</text>
+<text x="205" y="818" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="50" y="839" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">booking_id</text>
+<text x="205" y="839" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="50" y="860" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">kind</text>
+<text x="205" y="860" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(30)</text>
+<text x="50" y="881" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">message</text>
+<text x="205" y="881" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(255)</text>
+<text x="50" y="902" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">is_read</text>
+<text x="205" y="902" font-family="Arial, sans-serif" font-size="11" fill="#475569">boolean</text>
+<text x="50" y="923" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">created_at</text>
+<text x="205" y="923" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<rect x="405" y="752" width="310" height="187" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="405" y="752" width="310" height="30" rx="4" fill="#334155"/>
+<text x="415" y="772" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">courses_lesson</text>
+<text x="415" y="797" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="570" y="797" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="677" y="797" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="415" y="818" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">course_id</text>
+<text x="570" y="818" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="415" y="839" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">title</text>
+<text x="570" y="839" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(200)</text>
+<text x="415" y="860" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">content</text>
+<text x="570" y="860" font-family="Arial, sans-serif" font-size="11" fill="#475569">text</text>
+<text x="415" y="881" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">video_url</text>
+<text x="570" y="881" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(200)</text>
+<text x="415" y="902" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">order</text>
+<text x="570" y="902" font-family="Arial, sans-serif" font-size="11" fill="#475569">integer</text>
+<text x="415" y="923" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">created_at</text>
+<text x="570" y="923" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<rect x="770" y="752" width="310" height="187" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="770" y="752" width="310" height="30" rx="4" fill="#334155"/>
+<text x="780" y="772" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">tutoring_booking</text>
+<text x="780" y="797" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="935" y="797" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="1042" y="797" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="780" y="818" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">student_id</text>
+<text x="935" y="818" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="780" y="839" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">slot_id</text>
+<text x="935" y="839" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="780" y="860" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">status</text>
+<text x="935" y="860" font-family="Arial, sans-serif" font-size="11" fill="#475569">varchar(15)</text>
+<text x="780" y="881" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">note</text>
+<text x="935" y="881" font-family="Arial, sans-serif" font-size="11" fill="#475569">text</text>
+<text x="780" y="902" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">created_at</text>
+<text x="935" y="902" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<text x="780" y="923" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">updated_at</text>
+<text x="935" y="923" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<rect x="40" y="994" width="310" height="166" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="40" y="994" width="310" height="30" rx="4" fill="#334155"/>
+<text x="50" y="1014" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">chat_chatmessage</text>
+<text x="50" y="1039" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="205" y="1039" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="312" y="1039" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="50" y="1060" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">booking_id</text>
+<text x="205" y="1060" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="50" y="1081" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">sender_id</text>
+<text x="205" y="1081" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="50" y="1102" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">body</text>
+<text x="205" y="1102" font-family="Arial, sans-serif" font-size="11" fill="#475569">text</text>
+<text x="50" y="1123" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">is_read</text>
+<text x="205" y="1123" font-family="Arial, sans-serif" font-size="11" fill="#475569">boolean</text>
+<text x="50" y="1144" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">created_at</text>
+<text x="205" y="1144" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+<rect x="405" y="994" width="310" height="103" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="405" y="994" width="310" height="30" rx="4" fill="#334155"/>
+<text x="415" y="1014" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">courses_enrollment_completed_lessons</text>
+<text x="415" y="1039" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="570" y="1039" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="677" y="1039" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="415" y="1060" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">enrollment_id</text>
+<text x="570" y="1060" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="415" y="1081" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">lesson_id</text>
+<text x="570" y="1081" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<rect x="770" y="994" width="310" height="145" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+<rect x="770" y="994" width="310" height="30" rx="4" fill="#334155"/>
+<text x="780" y="1014" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="white">tutoring_review</text>
+<text x="780" y="1039" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">id</text>
+<text x="935" y="1039" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="1042" y="1039" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">PK</text>
+<text x="780" y="1060" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">booking_id</text>
+<text x="935" y="1060" font-family="Arial, sans-serif" font-size="11" fill="#475569">bigint</text>
+<text x="1042" y="1060" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">UQ</text>
+<text x="780" y="1081" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">rating</text>
+<text x="935" y="1081" font-family="Arial, sans-serif" font-size="11" fill="#475569">smallint</text>
+<text x="780" y="1102" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">comment</text>
+<text x="935" y="1102" font-family="Arial, sans-serif" font-size="11" fill="#475569">text</text>
+<text x="780" y="1123" font-family="Arial, sans-serif" font-size="12" fill="#1e293b">created_at</text>
+<text x="935" y="1123" font-family="Arial, sans-serif" font-size="11" fill="#475569">datetime</text>
+</svg>
