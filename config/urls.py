@@ -19,6 +19,9 @@ urlpatterns = [
     path('courses/', include('courses.urls')),
 
     path('tutors/', include('tutoring.urls')),
+
+    path('api/', include('api.urls')),
+
 ]
 
 
