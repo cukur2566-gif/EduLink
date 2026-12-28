@@ -126,6 +126,7 @@ def tutor_detail(request, pk):
 # ==========================================
 
 
+
 @approved_tutor_required
 @require_GET
 def tutor_availability_list(request):
@@ -133,7 +134,14 @@ def tutor_availability_list(request):
     slots = AvailabilitySlot.objects.filter(
         tutor=request.user
     ).annotate(
-        booking_count=Count('bookings')
+        booking_count=Count('bookings'),
+
+        active_booking_count=Count(
+            'bookings',
+            filter=~Q(
+                bookings__status=Booking.Status.CANCELLED
+            )
+        )
     ).order_by(
         'date',
         'start_time'
@@ -142,9 +150,17 @@ def tutor_availability_list(request):
     now = timezone.now()
 
     for slot in slots:
+
+        is_future = slot.start_datetime > now
+
         slot.can_modify = (
             slot.booking_count == 0
-            and slot.start_datetime > now
+            and is_future
+        )
+
+        slot.is_available_display = (
+            slot.active_booking_count == 0
+            and is_future
         )
 
     return render(

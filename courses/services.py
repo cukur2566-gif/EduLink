@@ -13,7 +13,7 @@ class EnrollmentService:
     def enroll(student, course_id):
 
         # Validate student permissions
-        if not student.is_authenticated:
+        if not student.is_authenticated or student.is_superuser:
             raise PermissionDenied(
                 'Authentication is required.'
             )
@@ -66,7 +66,7 @@ class LessonProgressService:
     @staticmethod
     def _validate_student(student):
 
-        if not student.is_authenticated:
+        if not student.is_authenticated or student.is_superuser:
             raise PermissionDenied(
                 'Authentication is required.'
             )

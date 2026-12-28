@@ -610,3 +610,80 @@ class DashboardServiceTests(TestCase):
         with self.assertRaises(PermissionDenied):
 
             DashboardService.tutor_statistics(user)
+
+
+    # Additional Student Service Security Tests
+
+    def test_student_statistics_anonymous_denied(self):
+
+        with self.assertRaises(PermissionDenied):
+
+            self.student_stats(
+                student=AnonymousUser()
+            )
+
+    def test_student_statistics_approved_tutor_denied(self):
+
+        with self.assertRaises(PermissionDenied):
+
+            self.student_stats(
+                student=self.tutor
+            )
+
+    def test_student_statistics_unapproved_tutor_denied(self):
+
+        with self.assertRaises(PermissionDenied):
+
+            self.student_stats(
+                student=self.unapproved_tutor
+            )
+
+    def test_student_statistics_without_profile_denied(self):
+
+        user = User.objects.create_user(
+            username="student_stats_no_profile"
+        )
+
+        with self.assertRaises(PermissionDenied):
+
+            self.student_stats(student=user)
+
+    def test_student_statistics_superuser_denied(self):
+
+        admin = User.objects.create_user(
+            username="student_stats_admin",
+            is_staff=True,
+            is_superuser=True
+        )
+
+        with self.assertRaises(PermissionDenied):
+
+            self.student_stats(student=admin)
+
+    def test_student_statistics_superuser_with_profile_denied(self):
+
+        admin = User.objects.create_user(
+            username="admin_with_student_profile",
+            is_staff=True,
+            is_superuser=True
+        )
+
+        Profile.objects.create(
+            user=admin,
+            role=Profile.Role.STUDENT
+        )
+
+        with self.assertRaises(PermissionDenied):
+
+            self.student_stats(student=admin)
+
+    def test_student_statistics_valid_student_allowed(self):
+
+        stats = self.student_stats(
+            student=self.student
+        )
+
+        self.assertEqual(
+            stats["enrolled_courses_count"],
+            1
+        )

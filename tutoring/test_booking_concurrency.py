@@ -19,9 +19,10 @@ User = get_user_model()
 
 
 @skipUnless(
-    connection.vendor == "mysql",
-    "Concurrency tests require MySQL.",
+    connection.vendor in ('mysql', 'sqlite'),
+    'Concurrency tests require MySQL or SQLite.'
 )
+
 class BookingConcurrencyTests(TransactionTestCase):
 
     def setUp(self):

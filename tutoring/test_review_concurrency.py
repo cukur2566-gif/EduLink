@@ -17,8 +17,8 @@ from tutoring.views import approved_tutors
 
 
 @skipUnless(
-    connection.vendor == "mysql",
-    "Concurrency tests require MySQL row-level locking."
+    connection.vendor in ('mysql', 'sqlite'),
+    'Concurrency tests require MySQL or SQLite.'
 )
 class ReviewConcurrencyTests(TransactionTestCase):
 

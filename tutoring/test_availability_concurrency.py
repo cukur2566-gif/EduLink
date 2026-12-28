@@ -19,9 +19,10 @@ from .services import AvailabilityService
 User = get_user_model()
 
 
+
 @skipUnless(
-    connection.vendor == 'mysql',
-    'MySQL concurrency tests require MySQL.'
+    connection.vendor in ('mysql', 'sqlite'),
+    'Concurrency tests require MySQL or SQLite.'
 )
 class AvailabilityConcurrencyTests(TransactionTestCase):
 

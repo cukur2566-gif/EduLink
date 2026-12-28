@@ -897,8 +897,8 @@ class EnrollmentDashboardTests(TestCase):
 
 
 @skipUnless(
-    connection.vendor == 'mysql',
-    'Concurrency tests require MySQL.'
+    connection.vendor in ('mysql', 'sqlite'),
+    'Concurrency tests require MySQL or SQLite.'
 )
 class EnrollmentConcurrencyTests(TransactionTestCase):
 
@@ -1093,4 +1093,3 @@ class EnrollmentConcurrencyTests(TransactionTestCase):
                 ).count(),
                 0
             )
-

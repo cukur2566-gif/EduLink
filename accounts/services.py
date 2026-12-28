@@ -10,10 +10,24 @@ from tutoring.models import AvailabilitySlot, Booking, Review
 
 class DashboardService:
 
+
     @staticmethod
     def student_statistics(request):
 
         student = request.user
+
+        profile = getattr(student, "profile", None)
+
+        if (
+            not student.is_authenticated
+            or student.is_superuser
+            or not profile
+            or profile.role != Profile.Role.STUDENT
+        ):
+            raise PermissionDenied(
+                "Only students can access student statistics."
+            )
+
 
         enrolled_courses_count = Enrollment.objects.filter(
             student=student

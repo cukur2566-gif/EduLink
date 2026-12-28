@@ -19,7 +19,7 @@ class AvailabilityService:
     @staticmethod
     def _lock_tutor(tutor):
 
-        if not tutor.is_authenticated:
+        if not tutor.is_authenticated or tutor.is_superuser:
             raise PermissionDenied(
                 'Authentication is required.'
             )
@@ -153,7 +153,7 @@ class BookingService:
     @staticmethod
     def _validate_student(student):
 
-        if not student.is_authenticated:
+        if not student.is_authenticated or student.is_superuser:
             raise PermissionDenied(
                 'Authentication is required.'
             )
@@ -234,7 +234,7 @@ class BookingService:
     @transaction.atomic
     def change_status(cls, *, actor, booking_id, new_status):
 
-        if not actor.is_authenticated:
+        if not actor.is_authenticated or actor.is_superuser:
             raise PermissionDenied(
                 'Authentication is required.'
             )
@@ -366,7 +366,7 @@ class ReviewService:
     @staticmethod
     def _validate_student(student):
 
-        if not student.is_authenticated:
+        if not student.is_authenticated or student.is_superuser:
             raise PermissionDenied(
                 "Authentication is required."
             )

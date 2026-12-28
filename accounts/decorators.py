@@ -1,3 +1,4 @@
+
 from functools import wraps
 
 from django.contrib.auth.decorators import login_required
@@ -7,16 +8,16 @@ from .models import Profile
 
 
 def role_required(role, approved=False):
-
     def decorator(view_func):
-
         @login_required
         @wraps(view_func)
         def wrapper(request, *args, **kwargs):
+            if request.user.is_superuser:
+                raise PermissionDenied(
+                    'Administrators cannot access role-specific operations.'
+                )
 
-            profile = getattr(
-                request.user, 'profile', None
-            )
+            profile = getattr(request.user, 'profile', None)
 
             if profile is None:
                 raise PermissionDenied(
@@ -33,24 +34,16 @@ def role_required(role, approved=False):
                     'Your tutor account is awaiting approval.'
                 )
 
-            return view_func(
-                request, *args, **kwargs
-            )
+            return view_func(request, *args, **kwargs)
 
         return wrapper
 
     return decorator
 
 
-student_required = role_required(
-    Profile.Role.STUDENT
-)
+student_required = role_required(Profile.Role.STUDENT)
 
-
-tutor_required = role_required(
-    Profile.Role.TUTOR
-)
-
+tutor_required = role_required(Profile.Role.TUTOR)
 
 approved_tutor_required = role_required(
     Profile.Role.TUTOR,

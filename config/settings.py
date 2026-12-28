@@ -99,22 +99,77 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-DATABASES = {
-    'default': {
-        'ENGINE': os.getenv(
-            'DB_ENGINE',
-            'django.db.backends.mysql'
-        ),
-        'NAME': os.getenv('DB_NAME', 'edulink'),
-        'USER': os.getenv('DB_USER', 'edulink_user'),
-        'PASSWORD': os.getenv('DB_PASSWORD', ''),
-        'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-        'PORT': os.getenv('DB_PORT', '3306'),
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-        },
+
+# ==========================================
+# Database Configuration
+# ==========================================
+
+DB_ENGINE = os.getenv(
+    'DB_ENGINE',
+    'django.db.backends.mysql'
+)
+
+if DB_ENGINE == 'django.db.backends.sqlite3':
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+
+            'NAME': BASE_DIR / os.getenv(
+                'SQLITE_NAME',
+                'db.sqlite3'
+            ),
+
+            'OPTIONS': {
+                'timeout': 30,
+                'transaction_mode': 'IMMEDIATE',
+            },
+
+            'TEST': {
+                 'NAME': BASE_DIR / 'test_edulink.sqlite3',
+            },
+
+        }
     }
-}
+
+elif DB_ENGINE == 'django.db.backends.mysql':
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+
+            'NAME': os.getenv(
+                'DB_NAME', 'edulink'
+            ),
+
+            'USER': os.getenv(
+                'DB_USER', 'edulink_user'
+            ),
+
+            'PASSWORD': os.getenv(
+                'DB_PASSWORD', ''
+            ),
+
+            'HOST': os.getenv(
+                'DB_HOST', '127.0.0.1'
+            ),
+
+            'PORT': os.getenv(
+                'DB_PORT', '3306'
+            ),
+
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+            },
+        }
+    }
+
+else:
+
+    raise ValueError(
+        f'Unsupported database engine: {DB_ENGINE}'
+    )
+
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -198,3 +253,38 @@ REST_FRAMEWORK = {
     ],
 
 }
+
+
+# ==========================================
+# Production Security Configuration
+# ==========================================
+
+PRODUCTION = os.getenv(
+    'PRODUCTION', 'False'
+).lower() == 'true'
+
+if PRODUCTION:
+
+    DEBUG = False
+
+    SECURE_SSL_REDIRECT = True
+
+    SESSION_COOKIE_SECURE = True
+
+    CSRF_COOKIE_SECURE = True
+
+    SECURE_HSTS_SECONDS = 3600
+
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+
+    SECURE_HSTS_PRELOAD = False
+
+SESSION_COOKIE_HTTPONLY = True
+
+SESSION_COOKIE_SAMESITE = 'Lax'
+
+CSRF_COOKIE_SAMESITE = 'Lax'
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+X_FRAME_OPTIONS = 'DENY'
