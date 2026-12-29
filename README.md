@@ -274,22 +274,74 @@ https://Abdullah21.pythonanywhere.com/api/bookings/ \
 
 ## 🗄️ قاعدة البيانات (Database)
 
-تم تصميم قاعدة البيانات لتغطية الوظائف الأساسية للمنصة، مثل:
+تم تصميم قاعدة بيانات EduLink لتنظيم جميع العمليات داخل المنصة، وتشمل المستخدمين والملفات الشخصية والدورات والدروس والتسجيلات والمواعيد والحجوزات والتقييمات والمحادثات والإشعارات.
 
-- المستخدمين والملفات الشخصية.
-- الدورات والتصنيفات والدروس.
-- تسجيل الطلاب في الدورات ومتابعة التقدّم.
-- المواعيد والحجوزات.
-- التقييمات.
-- المحادثات والإشعارات.
+### Entity Relationship Diagram (ERD)
 
-### ERD
+يوضح المخطط التالي الجداول والعلاقات بينها داخل قاعدة البيانات:
 
-يوضح مخطط ERD العلاقات بين الجداول الرئيسية في قاعدة البيانات (12 جدولاً و16 علاقة):
+![EduLink Database ERD](docs/erd/edulink_erd.png)
 
-![EduLink ERD](docs/erd/edulink_erd.png)
+يمكن الاطلاع على ملفات التصميم أيضاً:
 
-[صيغة SVG](docs/erd/edulink_erd.svg) · [ملف DBML](docs/erd/edulink.dbml)
+- [ERD بصيغة SVG](docs/erd/edulink_erd.svg)
+- [Database Schema بصيغة DBML](docs/erd/edulink.dbml)
+
+## 🖼️ صور من الموقع (Screenshots)
+
+توضح الصور التالية أهم صفحات EduLink والواجهات المتاحة لكل نوع من المستخدمين.
+
+### الصفحة العامة (Public Pages)
+
+| قائمة الدورات | تفاصيل الدورة |
+|---|---|
+| ![Course List](docs/screenshots/public/01-course-list.png) | ![Course Detail](docs/screenshots/public/02-course-detail.png) |
+
+| قائمة المدرّسين | تفاصيل المدرّس |
+|---|---|
+| ![Tutor List](docs/screenshots/public/03-tutor-list.png) | ![Tutor Detail](docs/screenshots/public/04-tutor-detail.png) |
+
+| تسجيل الدخول | إنشاء حساب |
+|---|---|
+| ![Login](docs/screenshots/public/05-login.png) | ![Register](docs/screenshots/public/06-register.png) |
+
+### لوحة الطالب (Student Dashboard)
+
+| لوحة الطالب | دوراتي |
+|---|---|
+| ![Student Dashboard](docs/screenshots/student/01-student-dashboard.png) | ![My Courses](docs/screenshots/student/02-my-courses.png) |
+
+| تقدم الدورة | تفاصيل الدرس |
+|---|---|
+| ![Course Progress](docs/screenshots/student/03-course-progress.png) | ![Lesson Detail](docs/screenshots/student/04-lesson-detai.png) |
+
+| المفضلة | حجوزاتي |
+|---|---|
+| ![Favorites](docs/screenshots/student/05-favorites.png) | ![My Bookings](docs/screenshots/student/06-my-bookings.png) |
+
+| تفاصيل الحجز | حجز مكتمل |
+|---|---|
+| ![Booking Detail](docs/screenshots/student/07-booking-detail.png) | ![Completed Booking](docs/screenshots/student/08-completed-booking.png) |
+
+![Student Profile](docs/screenshots/student/09-student-profile.png)
+
+### لوحة المدرّس (Tutor Dashboard)
+
+| لوحة المدرّس | إدارة الدورات |
+|---|---|
+| ![Tutor Dashboard](docs/screenshots/tutor/01-dashboard.png) | ![Tutor Courses](docs/screenshots/tutor/02-courses.png) |
+
+![Tutor Bookings](docs/screenshots/tutor/03-bookings.png)
+
+### لوحة المدير (Admin Dashboard)
+
+![Admin Dashboard](docs/screenshots/admin/01-dashboard.png)
+
+### REST API
+
+| الدورات | الحجوزات |
+|---|---|
+| ![API Courses](docs/screenshots/api/01-courses.png) | ![API Bookings](docs/screenshots/api/02-bookings.png) |
 
 ## 🚀 النشر (Deployment)
 
