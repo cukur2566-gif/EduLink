@@ -1,52 +1,140 @@
-# EduLink
+# EduLink 🎓
 
-منصة تعليم إلكتروني مبنية بـ Django تجمع بين **الدورات المسجّلة** و**الحصص الخصوصية المباشرة** مع مدرّسين معتمدين.
+**منصة تعليم إلكتروني تربط الطلاب بالمدرّسين وتسهّل عملية التعلّم وحجز الدروس الخصوصية.**
 
-- **الطالب:** يتصفّح الدورات (بحث، تصفية بالفئة، ترقيم صفحي)، يسجّل فيها، يدرس الدروس ويتابع نسبة التقدّم، يحفظ المفضلة في الجلسة، يحجز الحصص أو يلغيها، يتحادث مع المدرّس، يستقبل الإشعارات، ويقيّم الحصص المكتملة.
-- **المدرّس:** بعد اعتماده من المدير يدير دوراته ودروسه، ينشر الدورات، يضبط مواعيد متاحيته، يقبل الحجوزات أو يرفضها أو ينهيها، ويتحادث مع الطلاب ويطّلع على إحصاءات ورسوم لوحة التحكم.
-- **المدير:** يعتمد المدرّسين عبر إجراء مخصّص، ويدير الفئات وجميع سجلات المنصة من لوحة إدارة Django المخصّصة.
+مشروع مادة **برمجة الويب المتقدمة**، تم تطويره باستخدام Python وDjango.
 
-**المزايا الإضافية:** محادثة مرتبطة بالحجز، مصادقة بالتوكن للـ API، رسوم Chart.js في لوحة المدرّس، إشعارات داخل الموقع، وصفحتا خطأ مخصّصتان (403 و404).
+🌐 **رابط الموقع:** [EduLink](https://Abdullah21.pythonanywhere.com)
 
-## التقنيات
+---
 
-Python 3 · Django 5.2 · Django REST Framework 3.18 · MySQL (التطوير المحلي) / SQLite (النشر) · Bootstrap 5 · Chart.js · Git
+## 📌 فكرة المشروع
+
+EduLink منصة تعليمية إلكترونية بتوفر للطلاب إمكانية التسجيل في الدورات التعليمية المسجلة ومتابعة تقدمهم، بالإضافة إلى حجز حصص خصوصية مع المدرّسين للحصول على شرح إضافي.
+
+المنصة بتجمع بين التعليم المسجل والتعليم المباشر، وبتوفر بيئة منظمة للتواصل بين الطلاب والمدرّسين وإدارة العملية التعليمية.
+
+## ✨ المميزات الرئيسية
+
+### 👨‍🎓 الطالب
+- إنشاء حساب وتسجيل الدخول.
+- تصفح الدورات والبحث عنها والتصفية حسب الفئة مع الترقيم الصفحي.
+- التسجيل في الدورات التعليمية.
+- مشاهدة الدروس ومتابعة نسبة التقدّم.
+- إضافة الدورات إلى المفضلة (مخزّنة في الجلسة).
+- تصفح المدرّسين المعتمدين وتقييماتهم.
+- حجز الحصص الخصوصية وإلغاء الحجوزات.
+- تقييم المدرّس بعد انتهاء الحصة فقط.
+- التواصل مع المدرّس من خلال المحادثات.
+- استقبال الإشعارات ومتابعة التحديثات.
+
+### 👨‍🏫 المدرّس
+- إدارة الملف الشخصي.
+- إضافة الدورات والدروس وتعديلها بعد الاعتماد.
+- تحديد المواعيد المتاحة للحصص الخصوصية.
+- قبول الحجوزات أو رفضها أو إنهاؤها.
+- متابعة حجوزات الطلاب.
+- التواصل مع الطلاب.
+- عرض الإحصائيات والرسوم البيانية (Chart.js) الخاصة بالأداء.
+
+### 🛡️ المدير
+- إدارة المستخدمين والصلاحيات.
+- مراجعة طلبات المدرّسين واعتمادهم عبر إجراء مخصّص في لوحة الإدارة.
+- إدارة تصنيفات الدورات.
+- متابعة بيانات المنصة من خلال لوحة إدارة Django المخصّصة.
+
+**مزايا إضافية:** محادثة مرتبطة بالحجز، مصادقة بالتوكن للـ API، إشعارات داخل الموقع، وصفحتا خطأ مخصّصتان (403 و404).
+
+## 🛠️ التقنيات المستخدمة
+
+| التقنية | الاستخدام |
+|---|---|
+| Python | لغة البرمجة الأساسية (3.11 فأحدث) |
+| Django 5.2 | تطوير الموقع والـ Backend |
+| Django REST Framework | بناء REST API |
+| MySQL | قاعدة بيانات التطوير المحلي |
+| SQLite | قاعدة بيانات بيئة النشر |
+| HTML & CSS | بناء صفحات الموقع |
+| Bootstrap 5 | تصميم الواجهات المتجاوبة |
+| Chart.js | الرسوم البيانية والإحصائيات |
+| JavaScript | التفاعل داخل صفحات الموقع |
+| Git & GitHub | إدارة الإصدارات وحفظ الكود |
 
 الإصدارات الدقيقة في `requirements.txt`.
 
-## تشغيل المشروع محلياً
+## 📁 هيكلة المشروع
+
+```text
+EduLink/
+│
+├── accounts/        # التسجيل وتسجيل الدخول والصلاحيات والـ Middleware
+├── courses/         # الدورات والدروس والتقدّم والمفضلة
+├── tutoring/        # المواعيد والحجوزات والتقييمات
+├── api/             # واجهة REST API
+├── chat/            # المحادثات بين الطلاب والمدرّسين
+├── notifications/   # نظام الإشعارات
+├── config/          # إعدادات المشروع الرئيسية
+├── templates/       # صفحات HTML الموروثة وصفحات الخطأ
+├── static/          # ملفات CSS وJavaScript والصور
+├── docs/            # التوثيق ومخطط قاعدة البيانات
+├── deployment/      # ملفات وإعدادات النشر
+├── requirements.txt # مكتبات ومتطلبات المشروع
+├── manage.py        # أداة إدارة Django
+└── README.md        # توثيق المشروع
+```
+
+## 🔐 حسابات التجربة
+
+يمكن استخدام الحسابات التالية لتجربة الموقع (تُنشأ تلقائياً بـ `python manage.py seed_demo_data`):
+
+| نوع الحساب | اسم المستخدم | كلمة المرور |
+|---|---|---|
+| طالب | `student_demo` | `EduLink@2027` |
+| مدرّس معتمد | `tutor_demo` | `EduLink@2027` |
+| مدير | `Abdullah` | يتم توفير كلمة المرور بشكل منفصل |
+
+**ملاحظة:** حساب المدرّس التجريبي معتمد، ويمكن استخدامه لتجربة خصائص المدرّس. لا يتم نشر كلمة مرور المدير ضمن المستودع، ولا يعيد `seed_demo_data` تعيينها عند تكراره إلا عند تمرير `ADMIN_PASSWORD` أو `--admin-password`.  
+ينشئ الأمر أيضاً فئات ودورة منشورة بـ 3 دروس وتسجيلاً وحجوزات وتقييماً ومواعيد متاحة تمتد **60 يوماً** قادماً (كل يومين)، ويمكن تكراره بأمان.
+
+## ⚙️ تشغيل المشروع محلياً
+
+### المتطلبات
+
+- Python 3.11 أو أحدث (متوافق مع Django 5.2).
+- MySQL Server.
+- Git.
+
+### 1. تحميل المشروع
+
+```cmd
+git clone https://github.com/cukur2566-gif/EduLink.git
+cd EduLink
+```
+
+### 2. إنشاء وتفعيل البيئة الافتراضية
 
 ```cmd
 python -m venv venv
 venv\Scripts\activate
-python -m pip install -r requirements.txt
+```
+
+### 3. تثبيت المكتبات
+
+```cmd
+pip install -r requirements.txt
+```
+
+### 4. إعداد متغيرات البيئة
+
+```cmd
 copy .env.example .env
 ```
 
-اضبط `SECRET_KEY` وبيانات MySQL في `.env`، ثم أنشئ قاعدة البيانات ومن المستخدم المخوّل:
+افتح ملف `.env` وأدخل القيم المناسبة، ومنها:
 
-```sql
-CREATE DATABASE edulink CHARACTER SET utf8mb4;
-CREATE USER 'edulink_user'@'localhost' IDENTIFIED BY 'YOUR_PASSWORD';
-GRANT ALL PRIVILEGES ON edulink.* TO 'edulink_user'@'localhost';
-GRANT ALL PRIVILEGES ON test_edulink.* TO 'edulink_user'@'localhost';
-```
-
-```dotenv
-SECRET_KEY=YOUR_GENERATED_SECRET
-DEBUG=True
-PRODUCTION=False
-ALLOWED_HOSTS=localhost,127.0.0.1
-DB_ENGINE=django.db.backends.mysql
-DB_NAME=edulink
-DB_USER=edulink_user
-DB_PASSWORD=YOUR_PASSWORD
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DEMO_PASSWORD=EduLink@2027
-# اختياري: كلمة مرور خاصة للمدير لا تُنشر في المستودع
-# ADMIN_PASSWORD=YOUR_PRIVATE_ADMIN_PASSWORD
-```
+- `SECRET_KEY`
+- `DB_PASSWORD`
+- إعدادات قاعدة البيانات.
 
 ولّد مفتاحاً سرياً بـ:
 
@@ -54,63 +142,49 @@ DEMO_PASSWORD=EduLink@2027
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-ثم شغّل:
+> ⚠️ **لا ترفع ملف `.env` إلى GitHub لأنه يحتوي على معلومات سرية.** الملف مستثنى عبر `.gitignore`، والموجود في المستودع هو القالب الآمن `.env.example` فقط.
+
+### 5. إنشاء قاعدة بيانات MySQL
+
+نفّذ الأوامر التالية من MySQL:
+
+```sql
+CREATE DATABASE edulink
+CHARACTER SET utf8mb4;
+
+CREATE DATABASE test_edulink
+CHARACTER SET utf8mb4;
+
+CREATE USER 'edulink_user'@'localhost'
+IDENTIFIED BY 'YOUR_PASSWORD';
+
+GRANT ALL PRIVILEGES ON edulink.*
+TO 'edulink_user'@'localhost';
+
+GRANT ALL PRIVILEGES ON test_edulink.*
+TO 'edulink_user'@'localhost';
+
+FLUSH PRIVILEGES;
+```
+
+### 6. تشغيل migrations وتجهيز البيانات
 
 ```cmd
 python manage.py migrate
 python manage.py seed_demo_data
+```
+
+### 7. تشغيل السيرفر
+
+```cmd
 python manage.py runserver
 ```
 
-افتح http://127.0.0.1:8000/ ولوحة الإدارة http://127.0.0.1:8000/admin/.
+افتح الموقع محلياً:
 
-النشر الحي: https://Abdullah21.pythonanywhere.com (PythonAnywhere + SQLite، `DEBUG=False` و`PRODUCTION=True`)؛ خطوات النشر وملفات WSGI و`.env` في `deployment/README.md`.
+`http://127.0.0.1:8000/`
 
-## حسابات العرض
-
-تُنشأ تلقائياً بـ `python manage.py seed_demo_data`:
-
-| الدور | اسم المستخدم | كلمة المرور |
-| --- | --- | --- |
-| المدير | `Abdullah` | كلمة مرور خاصة تُسلَّم للمهندس مباشرة (`ADMIN_PASSWORD`) ولا تُنشر في المستودع العام |
-| مدرّس معتمد | `tutor_demo` | `EduLink@2027` |
-| طالب | `student_demo` | `EduLink@2027` |
-
-لا يعيد الأمر تعيين كلمة مرور المدير عند تكراره ما لم يُحدَّد `ADMIN_PASSWORD` أو `--admin-password`.  
-يُنشئ الأمر أيضاً فئات ودورة منشورة بـ 3 دروس وتسجيلاً ومواعيد متاحة لمدة 60 يوماً قادماً وحجوزات وتقييماً، ويمكن تكراره بأمان.
-
-## واجهة REST API
-
-العنوان الأساسي محلياً: `http://127.0.0.1:8000/api/`  
-العنوان الأساسي على الإنتاج: `https://Abdullah21.pythonanywhere.com/api/`
-
-| الطريقة | المسار | الصلاحية |
-| --- | --- | --- |
-| GET | `/api/courses/` | عامة |
-| GET | `/api/courses/{id}/` | عامة |
-| GET | `/api/bookings/` | طالب (حجوزاته فقط) |
-| POST | `/api/bookings/` | طالب |
-| POST | `/api/auth/token/` | عامة (الحصول على توكن) |
-
-أمثلة:
-
-```cmd
-curl http://127.0.0.1:8000/api/courses/
-curl http://127.0.0.1:8000/api/courses/1/
-curl -X POST http://127.0.0.1:8000/api/auth/token/ -d "username=student_demo&password=EduLink@2027"
-curl http://127.0.0.1:8000/api/bookings/ -H "Authorization: Token YOUR_TOKEN"
-curl -X POST http://127.0.0.1:8000/api/bookings/ -H "Authorization: Token YOUR_TOKEN" -H "Content-Type: application/json" -d "{\"slot_id\":1,\"note\":\"Help with Django models\"}"
-```
-
-التفاصيل الكاملة ورموز الحالة في `docs/API.md`.
-
-## مخطط قاعدة البيانات
-
-![مخطط علاقات EduLink](docs/erd/edulink_erd.png)
-
-[صيغة SVG](docs/erd/edulink_erd.svg) · [ملف DBML](docs/erd/edulink.dbml)
-
-## الاختبارات
+### 8. تشغيل الاختبارات
 
 ```cmd
 python manage.py test
@@ -118,13 +192,135 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-اجتازت 774 اختباراً على MySQL و774 على SQLite دون فشل (بما فيها اختبارات الأعمال BR-1..BR-10، والـ API، وأداء الاستعلامات، وبيانات العرض).
+اجتاز المشروع **774 اختباراً** على MySQL و**774** على SQLite دون فشل (قواعد العمل، الـ API، أداء الاستعلامات، وبيانات العرض).
 
-## الروابط
+## 🔌 REST API
 
-- الموقع المنشور: https://Abdullah21.pythonanywhere.com
-- الكود: https://github.com/cukur2566-gif/EduLink
-- توثيق المشروع: `docs/EDULINK_DOCUMENTATION.md`
-- دليل النشر: `deployment/README.md`
+يوفر المشروع API للتعامل مع بعض وظائف المنصة.
 
-**المؤلف:** عبدالله الكرد (Abdullah Elkurd) — الرقم الجامعي 120231200 — الجامعة الإسلامية.
+العنوان الأساسي محلياً: `http://127.0.0.1:8000/api/`  
+العنوان الأساسي على الإنتاج: `https://Abdullah21.pythonanywhere.com/api/`
+
+| Method | Endpoint | الصلاحية | الوصف |
+|---|---|---|---|
+| GET | `/api/courses/` | عامة | عرض الدورات المنشورة |
+| GET | `/api/courses/{id}/` | عامة | تفاصيل دورة مع دروسها |
+| GET | `/api/bookings/` | طالب | عرض حجوزات الطالب |
+| POST | `/api/bookings/` | طالب | إنشاء حجز جديد |
+| POST | `/api/auth/token/` | عامة | الحصول على Token |
+
+### مثال: عرض الدورات
+
+```bash
+curl https://Abdullah21.pythonanywhere.com/api/courses/
+```
+
+### مثال: الحصول على Token
+
+```bash
+curl -X POST \
+https://Abdullah21.pythonanywhere.com/api/auth/token/ \
+-d "username=student_demo&password=EduLink@2027"
+```
+
+### مثال: عرض الحجوزات باستخدام Token
+
+```bash
+curl https://Abdullah21.pythonanywhere.com/api/bookings/ \
+-H "Authorization: Token YOUR_TOKEN"
+```
+
+### مثال: إنشاء حجز باستخدام Token
+
+```bash
+curl -X POST \
+https://Abdullah21.pythonanywhere.com/api/bookings/ \
+-H "Authorization: Token YOUR_TOKEN" \
+-H "Content-Type: application/json" \
+-d "{\"slot_id\":1,\"note\":\"Help with Django models\"}"
+```
+
+### المصادقة والصلاحيات
+
+- بعض endpoints متاحة للزوار بدون تسجيل دخول.
+- العمليات الخاصة بالحجوزات تتطلب مصادقة الطالب.
+- يتم استخدام Session أو Token (`Authorization: Token <key>`) للمصادقة.
+- يتم التحقق من صلاحيات المستخدم قبل تنفيذ العمليات.
+
+للمزيد من التفاصيل راجع:
+
+`docs/API.md`
+
+## 📋 قواعد العمل (Business Rules)
+
+تم تطبيق جميع القواعد BR-1 إلى BR-10 في الكود (Model / Form / Service / View) وليس بإخفاء الأزرار فقط:
+
+1. **BR-1:** المدرّس غير المعتمد لا يظهر للطلاب ولا يستقبل حجوزات.
+2. **BR-2:** لا يستطيع الطالب التسجيل في الدورة نفسها أكثر من مرة.
+3. **BR-3:** نسبة التقدّم = (الدروس المكتملة ÷ إجمالي الدروس) × 100.
+4. **BR-4:** يجب أن يكون الموعد في المستقبل، وأن يكون وقت النهاية بعد وقت البداية.
+5. **BR-5:** لا يُسمح بوجود مواعيد متداخلة للمدرّس نفسه.
+6. **BR-6:** لا يمكن حجز الموعد أكثر من مرة، ولا يمكن حجز موعد بدأ أو انتهى، ويعود متاحاً عند إلغاء الحجز.
+7. **BR-7:** انتقالات الحجز مقيّدة بالمسارات المسموحة فقط، وأي انتقال آخر يُرفض برسالة واضحة.
+8. **BR-8:** لا يمكن تقييم المدرّس إلا بعد أن تصبح الحالة `done`، وبتقييم واحد لكل حجز.
+9. **BR-9:** صلاحيات الأدوار: الطالب وحده يسجّل ويحجز ويقيّم، والمدرّس وحده ينشئ الدورات والمواعيد.
+10. **BR-10:** كل مستخدم يتعامل مع بياناته فقط: المدرّس يعدّل دوراته ومواعيده، والطالب يرى حجوزاته فقط.
+
+### حالات الحجز (Booking Status)
+
+| الحالة | المعنى |
+|---|---|
+| `pending` | الحجز بانتظار رد المدرّس |
+| `confirmed` | تم تأكيد الحجز |
+| `done` | انتهت الحصة |
+| `cancelled` | تم إلغاء الحجز أو رفضه |
+
+الانتقالات المسموحة: `pending → confirmed` (المدرّس)، `pending → cancelled` (الطالب أو المدرّس)، `confirmed → done` (المدرّس بعد انتهاء الموعد)، `confirmed → cancelled` (الطالب أو المدرّس قبل بدء الموعد). وأي انتقال آخر يُرفض.
+
+## 🗄️ قاعدة البيانات (Database)
+
+تم تصميم قاعدة البيانات لتغطية الوظائف الأساسية للمنصة، مثل:
+
+- المستخدمين والملفات الشخصية.
+- الدورات والتصنيفات والدروس.
+- تسجيل الطلاب في الدورات ومتابعة التقدّم.
+- المواعيد والحجوزات.
+- التقييمات.
+- المحادثات والإشعارات.
+
+### ERD
+
+يوضح مخطط ERD العلاقات بين الجداول الرئيسية في قاعدة البيانات (12 جدولاً و16 علاقة):
+
+![EduLink ERD](docs/erd/edulink_erd.png)
+
+[صيغة SVG](docs/erd/edulink_erd.svg) · [ملف DBML](docs/erd/edulink.dbml)
+
+## 🚀 النشر (Deployment)
+
+تم نشر المشروع على منصة **PythonAnywhere**، ويمكن الوصول إليه من خلال الرابط:
+
+🌐 [https://Abdullah21.pythonanywhere.com](https://Abdullah21.pythonanywhere.com)
+
+يستخدم المشروع:
+
+- MySQL في بيئة التطوير المحلي.
+- SQLite في بيئة النشر على PythonAnywhere مع `DEBUG=False` و`PRODUCTION=True`.
+
+خطوات النشر التفصيلية في `deployment/README.md`.
+
+## 👨‍💻 معلومات المشروع
+
+| البيان | التفاصيل |
+|---|---|
+| اسم المشروع | EduLink |
+| التخصص | حوسبة الويب (Web Computing) |
+| الجامعة | الجامعة الإسلامية بغزة |
+| المساق | برمجة الويب المتقدمة |
+| العام الدراسي | 2026–2027 |
+
+---
+
+**EduLink — Learn, Connect, and Grow.** 🎓
+
+مشروع تعليمي يهدف إلى تسهيل الوصول إلى المعرفة وربط الطلاب بالمدرّسين ضمن منصة واحدة.
