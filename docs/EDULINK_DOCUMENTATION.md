@@ -8,7 +8,7 @@
 | --- | --- |
 | اسم الطالب | عبدالله الكرد (Abdullah Elkurd) |
 | الرقم الجامعي | 120231200 |
-| رابط الموقع | بانتظار النشر على PythonAnywhere (`https://<username>.pythonanywhere.com`) |
+| رابط الموقع | https://Abdullah21.pythonanywhere.com |
 | رابط كود GitHub | https://github.com/cukur2566-gif/EduLink |
 | موعد التسليم النهائي | 5 يناير 2027 |
 
@@ -120,20 +120,20 @@ python manage.py makemigrations --check --dry-run
 ## 8. أمثلة على API
 
 ```cmd
-curl https://<username>.pythonanywhere.com/api/courses/
-curl https://<username>.pythonanywhere.com/api/courses/1/
+curl https://Abdullah21.pythonanywhere.com/api/courses/
+curl https://Abdullah21.pythonanywhere.com/api/courses/1/
 ```
 
 الحصول على توكن API واستخدامه لنقاط حجوزات الطالب:
 
 ```cmd
-curl -X POST https://<username>.pythonanywhere.com/api/auth/token/ -d "username=student_demo&password=EduLink@2027"
-curl https://<username>.pythonanywhere.com/api/bookings/ -H "Authorization: Token YOUR_TOKEN"
-curl -X POST https://<username>.pythonanywhere.com/api/bookings/ -H "Authorization: Token YOUR_TOKEN" -H "Content-Type: application/json" -d "{\"slot_id\":1,\"note\":\"Help with Django models\"}"
+curl -X POST https://Abdullah21.pythonanywhere.com/api/auth/token/ -d "username=student_demo&password=EduLink@2027"
+curl https://Abdullah21.pythonanywhere.com/api/bookings/ -H "Authorization: Token YOUR_TOKEN"
+curl -X POST https://Abdullah21.pythonanywhere.com/api/bookings/ -H "Authorization: Token YOUR_TOKEN" -H "Content-Type: application/json" -d "{\"slot_id\":1,\"note\":\"Help with Django models\"}"
 ```
 
 سلوك الواجهة ورموز الحالة مفصّلة في `docs/API.md`.
 
 ## 9. النشر
 
-الاستضافة المستهدفة: PythonAnywhere مع SQLite. الإرشادات التفصيلية في `deployment/README.md`، مع قالب WSGI في `deployment/pythonanywhere_wsgi.py` وقالب ملف البيئة الخاص في `deployment/.env.production.example`.
+نُشر المشروع على PythonAnywhere مع SQLite على https://Abdullah21.pythonanywhere.com (`DEBUG=False` و`PRODUCTION=True`). الإرشادات التفصيلية في `deployment/README.md`، مع قالب WSGI في `deployment/pythonanywhere_wsgi.py` وقالب ملف البيئة الخاص في `deployment/.env.production.example`.

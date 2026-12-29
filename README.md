@@ -117,6 +117,7 @@ python manage.py makemigrations --check --dry-run
 
 ## الروابط
 
+- الموقع المنشور: https://Abdullah21.pythonanywhere.com
 - الكود: https://github.com/cukur2566-gif/EduLink
 - توثيق المشروع: `docs/EDULINK_DOCUMENTATION.md`
 - دليل النشر: `deployment/README.md`
