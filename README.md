@@ -6,7 +6,7 @@
 - **المدرّس:** بعد اعتماده من المدير يدير دوراته ودروسه، ينشر الدورات، يضبط مواعيد متاحيته، يقبل الحجوزات أو يرفضها أو ينهيها، ويتحادث مع الطلاب ويطّلع على إحصاءات ورسوم لوحة التحكم.
 - **المدير:** يعتمد المدرّسين عبر إجراء مخصّص، ويدير الفئات وجميع سجلات المنصة من لوحة إدارة Django المخصّصة.
 
-**المزايا الإضافية:** محادثة مرتبطة بالحجز، مصادقة بالتوكن للـ API، رسوم Chart.js في لوحة المدرّس، وإشعارات داخل الموقع.
+**المزايا الإضافية:** محادثة مرتبطة بالحجز، مصادقة بالتوكن للـ API، رسوم Chart.js في لوحة المدرّس، إشعارات داخل الموقع، وصفحتا خطأ مخصّصتان (403 و404).
 
 ## التقنيات
 
@@ -43,6 +43,9 @@ DB_USER=edulink_user
 DB_PASSWORD=YOUR_PASSWORD
 DB_HOST=127.0.0.1
 DB_PORT=3306
+DEMO_PASSWORD=EduLink@2027
+# اختياري: كلمة مرور خاصة للمدير لا تُنشر في المستودع
+# ADMIN_PASSWORD=YOUR_PRIVATE_ADMIN_PASSWORD
 ```
 
 ولّد مفتاحاً سرياً بـ:
@@ -61,7 +64,7 @@ python manage.py runserver
 
 افتح http://127.0.0.1:8000/ ولوحة الإدارة http://127.0.0.1:8000/admin/.
 
-للنشر على PythonAnywhere يُضبط `DB_ENGINE=django.db.backends.sqlite3` مع `DEBUG=False` و`PRODUCTION=True`؛ التفاصيل في `deployment/README.md`.
+النشر الحي: https://Abdullah21.pythonanywhere.com (PythonAnywhere + SQLite، `DEBUG=False` و`PRODUCTION=True`)؛ خطوات النشر وملفات WSGI و`.env` في `deployment/README.md`.
 
 ## حسابات العرض
 
@@ -115,7 +118,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-اجتازت 772 اختباراً على MySQL و772 على SQLite دون فشل.
+اجتازت 774 اختباراً على MySQL و774 على SQLite دون فشل (بما فيها اختبارات الأعمال BR-1..BR-10، والـ API، وأداء الاستعلامات، وبيانات العرض).
 
 ## الروابط
 
