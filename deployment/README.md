@@ -42,7 +42,7 @@ python manage.py collectstatic --noinput
 python manage.py seed_demo_data
 ```
 
-يُنشئ `seed_demo_data` حسابات العرض الجاهزة (`Abdullah` و`tutor_demo` و`student_demo`) بكلمة المرور الموجودة في `DEMO_PASSWORD` (الافتراضية `EduLink@2027`)، إضافة إلى الفئات ودورة منشورة ودروس ومواعيد متاحة وتقييم. الأمر آمن عند تكراره.
+يُنشئ `seed_demo_data` حسابات العرض الجاهزة (`Abdullah` و`tutor_demo` و`student_demo`) بكلمة المرور الموجودة في `DEMO_PASSWORD` (الافتراضية `EduLink@2027`) لحسابَي المدرّس والطالب، ويمكن ضبط كلمة مرور خاصة للمدير عبر `ADMIN_PASSWORD` في `.env` دون نشرها في المستودع؛ ولا يعيد الأمر تعيين كلمة مرور مدير موجود عند تكراره ما لم يُمرَّر `--admin-password`. ويُنشئ الأمر أيضاً مواعيد متاحة لمدة 60 يوماً قادماً (كل يومين). الأمر آمن عند تكراره.
 
 ## 5. ضبط WSGI وربط المجلدات
 

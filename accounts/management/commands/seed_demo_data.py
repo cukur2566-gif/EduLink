@@ -22,13 +22,21 @@ class Command(BaseCommand):
         parser.add_argument(
             '--password',
             default=os.getenv('DEMO_PASSWORD', 'EduLink@2027'),
-            help='Password assigned to the demo accounts.',
+            help='Password assigned to the demo tutor/student accounts '
+                 'and to a newly created admin account.',
+        )
+        parser.add_argument(
+            '--admin-password',
+            default=os.getenv('ADMIN_PASSWORD'),
+            help='Private password for the admin account. An existing '
+                 'admin password is preserved unless this is provided.',
         )
 
     def handle(self, *args, **options):
         password = options['password']
+        admin_password = options['admin_password']
 
-        admin, _ = User.objects.get_or_create(
+        admin, admin_created = User.objects.get_or_create(
             username='Abdullah',
             defaults={
                 'first_name': 'Abdullah',
@@ -40,7 +48,10 @@ class Command(BaseCommand):
         )
         admin.is_staff = True
         admin.is_superuser = True
-        admin.set_password(password)
+        if admin_password:
+            admin.set_password(admin_password)
+        elif admin_created:
+            admin.set_password(password)
         admin.save()
 
         tutor, _ = User.objects.get_or_create(
@@ -144,10 +155,7 @@ class Command(BaseCommand):
         slot_definitions = [
             (today + timedelta(days=offset), time(hour, 0),
              time(hour + 1, 0))
-            for offset, hour in (
-                (2, 10), (3, 11), (4, 12), (5, 10),
-                (6, 14), (7, 16),
-            )
+            for offset, hour in [(d, 10) for d in range(2, 61, 2)]
         ]
 
         slots = []
@@ -204,6 +212,7 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(
                 'Demo data ready. Accounts: Abdullah (admin), '
-                'tutor_demo (approved tutor), student_demo (student).'
+                'tutor_demo (approved tutor), student_demo (student). '
+                'Future availability slots span the next 60 days.'
             )
         )
