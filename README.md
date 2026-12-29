@@ -139,8 +139,6 @@ copy .env.example .env
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-> ⚠️ **لا ترفع ملف `.env` إلى GitHub لأنه يحتوي على معلومات سرية.** الملف مستثنى عبر `.gitignore`، والموجود في المستودع هو القالب الآمن `.env.example` فقط.
-
 ### 5. إنشاء قاعدة بيانات MySQL
 
 نفّذ الأوامر التالية من MySQL:
