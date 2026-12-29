@@ -77,7 +77,8 @@ python manage.py runserver
 
 ## واجهة REST API
 
-العنوان الأساسي: `http://127.0.0.1:8000/api/`
+العنوان الأساسي محلياً: `http://127.0.0.1:8000/api/`  
+العنوان الأساسي على الإنتاج: `https://Abdullah21.pythonanywhere.com/api/`
 
 | الطريقة | المسار | الصلاحية |
 | --- | --- | --- |
