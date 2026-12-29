@@ -51,7 +51,7 @@ class Command(BaseCommand):
         if admin_password:
             admin.set_password(admin_password)
         elif admin_created:
-            admin.set_password(password)
+            admin.set_unusable_password()
         admin.save()
 
         tutor, _ = User.objects.get_or_create(

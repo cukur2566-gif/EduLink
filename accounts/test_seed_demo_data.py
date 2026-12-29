@@ -41,7 +41,7 @@ class SeedDemoDataCommandTests(TestCase):
 
         self.assertEqual(first_counts, second_counts)
 
-        for username in ('Abdullah', 'tutor_demo', 'student_demo'):
+        for username in ('tutor_demo', 'student_demo'):
             self.assertIsNotNone(
                 authenticate(
                     username=username,
